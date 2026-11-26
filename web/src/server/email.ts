@@ -6,7 +6,7 @@
  * Resend. When no provider is configured the row is marked `not_configured` —
  * it is never reported as sent.
  */
-import { eq } from "drizzle-orm";
+import { and, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import { emailMessages } from "@/db/schema";
 import { env, brand } from "@/lib/env";
 import type { Executor } from "./pricing";
@@ -34,6 +34,7 @@ async function resendSend(msg: { to: string; subject: string; html: string; text
     method: "POST",
     headers: { Authorization: `Bearer ${env.resendKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: env.emailFrom, to: [msg.to], subject: msg.subject, html: msg.html, text: msg.text }),
+    signal: AbortSignal.timeout(10_000), // a slow provider must not hang a page or a job
   });
   const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
   if (!res.ok || !body.id) throw new Error(`Resend ${res.status}: ${body.message ?? "unknown error"}`);
@@ -51,7 +52,23 @@ export function emailEnabled() {
   return activeSender() !== null;
 }
 
-/** Returns the outbox row id, or null if this dedupe key was already used. */
+const MAX_ATTEMPTS = 5;
+/** Links in these emails expire after an hour, so an old unsent one is not worth sending. */
+const SHORT_LIVED = ["password_reset", "verify_email", "order_lookup"];
+const SHORT_LIVED_MS = 3600_000;
+const RETRY_WINDOW_MS = 72 * 3600_000;
+
+/** A Drizzle transaction (as opposed to the database itself) has rollback(). */
+function inTransaction(db: Executor) {
+  return typeof (db as { rollback?: unknown }).rollback === "function";
+}
+
+/**
+ * Records the email (body included) and, outside a transaction, sends it straight away.
+ * Inside a transaction it only records it: the caller delivers after commit with
+ * deliverQueuedEmails(), so a rolled-back change never produces an email.
+ * Returns the outbox row id, or null if this dedupe key was already used.
+ */
 export async function queueEmail(db: Executor, input: EmailInput): Promise<string | null> {
   const [row] = await db
     .insert(emailMessages)
@@ -61,26 +78,71 @@ export async function queueEmail(db: Executor, input: EmailInput): Promise<strin
       subject: input.subject,
       orderId: input.orderId ?? null,
       dedupeKey: input.dedupeKey ?? null,
+      html: input.html,
+      textBody: input.text,
     })
     .onConflictDoNothing({ target: emailMessages.dedupeKey })
     .returning({ id: emailMessages.id });
   if (!row) return null;
+  if (!inTransaction(db)) await deliverOne(db, row.id);
+  return row.id;
+}
 
+/** Claims one row (compare-and-set on attempts, so two sweeps can't both send it) and tries to send it. */
+async function deliverOne(db: Executor, id: string) {
   const sender = activeSender();
   if (!sender) {
-    await db.update(emailMessages).set({ status: "not_configured" }).where(eq(emailMessages.id, row.id));
-    return row.id;
+    await db
+      .update(emailMessages)
+      .set({ status: "not_configured" })
+      .where(and(eq(emailMessages.id, id), inArray(emailMessages.status, ["queued", "not_configured"])));
+    return;
   }
+  const [m] = await db.select().from(emailMessages).where(eq(emailMessages.id, id)).limit(1);
+  if (!m || m.status === "sent" || m.attempts >= MAX_ATTEMPTS) return;
+  const [claimed] = await db
+    .update(emailMessages)
+    .set({ attempts: m.attempts + 1, lastAttemptAt: new Date() })
+    .where(and(eq(emailMessages.id, id), eq(emailMessages.attempts, m.attempts)))
+    .returning({ id: emailMessages.id });
+  if (!claimed) return; // another delivery got there first
   try {
-    const { id } = await sender({ to: input.to, subject: input.subject, html: input.html, text: input.text });
-    await db.update(emailMessages).set({ status: "sent", providerMessageId: id }).where(eq(emailMessages.id, row.id));
+    const { id: providerId } = await sender({ to: m.toEmail, subject: m.subject, html: m.html ?? "", text: m.textBody ?? "" });
+    await db.update(emailMessages).set({ status: "sent", providerMessageId: providerId, error: null }).where(eq(emailMessages.id, id));
   } catch (err) {
     await db
       .update(emailMessages)
       .set({ status: "failed", error: String((err as Error).message ?? err).slice(0, 500) })
-      .where(eq(emailMessages.id, row.id));
+      .where(eq(emailMessages.id, id));
   }
-  return row.id;
+}
+
+/**
+ * Sends everything still waiting: emails recorded inside a transaction, failed sends
+ * (up to 5 attempts) and emails held while no provider was set up. Recent order emails
+ * (last 72 h) are retried; one-hour links are only sent while still valid.
+ * Called after transactions that queue emails, and by the scheduled housekeeping.
+ */
+export async function deliverQueuedEmails(db: Executor, now = new Date()) {
+  const rows = await db
+    .select({ id: emailMessages.id, template: emailMessages.template, createdAt: emailMessages.createdAt })
+    .from(emailMessages)
+    .where(
+      and(
+        inArray(emailMessages.status, ["queued", "failed", "not_configured"]),
+        lt(emailMessages.attempts, MAX_ATTEMPTS),
+        gt(emailMessages.createdAt, new Date(now.getTime() - RETRY_WINDOW_MS)),
+        sql`${emailMessages.html} IS NOT NULL`,
+      ),
+    )
+    .limit(50);
+  let delivered = 0;
+  for (const r of rows) {
+    if (SHORT_LIVED.includes(r.template) && now.getTime() - r.createdAt.getTime() > SHORT_LIVED_MS) continue;
+    await deliverOne(db, r.id);
+    delivered++;
+  }
+  return delivered;
 }
 
 // ---------------------------------------------------------------- templates

@@ -164,8 +164,13 @@ describe("webhooks", () => {
   it("processes charge.success once even when delivered repeatedly", async () => {
     const { order, reference } = await newOrder("nelly-gold", 1, 5);
     ps.verify.set(reference, { status: "success", amount: order.totalKobo });
+    // The database is shared by this file, so earlier tests' held emails may also go out
+    // once a sender exists (the retry sweep, audit F3). Count only this order's emails.
     let sent = 0;
-    setEmailSenderForTesting(async () => ({ id: `m${++sent}` }));
+    setEmailSenderForTesting(async (m) => {
+      if (m.subject.includes(order.reference)) sent++;
+      return { id: `m${Math.random()}` };
+    });
 
     const { raw, sig } = signedWebhook({ event: "charge.success", data: { id: 555, reference, amount: order.totalKobo } });
     const results = await Promise.all([1, 2, 3].map(() => handlePaystackWebhook(db, raw, sig)));

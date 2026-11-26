@@ -11,7 +11,7 @@ import { env } from "@/lib/env";
 import { formatNaira } from "@/lib/money";
 import { paymentReference } from "@/lib/tokens";
 import * as paystack from "./paystack";
-import { queueEmail, renderEmail } from "./email";
+import { deliverQueuedEmails, queueEmail, renderEmail } from "./email";
 import { orderLink, orderSummaryLines, releaseReservation, transitionOrder, getOrderItems, type Order } from "./orders";
 import { audit } from "./audit";
 
@@ -35,6 +35,13 @@ export async function startPayment(db: Db, order: Order) {
     metadata: { order_reference: order.reference, order_id: order.id },
   });
   return { reference, authorizationUrl: init.authorization_url };
+}
+
+/** Runs a transaction, then delivers any emails it queued (never from inside it: audit F8). */
+async function afterCommitEmails<T>(db: Db, work: Promise<T>): Promise<T> {
+  const result = await work;
+  await deliverQueuedEmails(db);
+  return result;
 }
 
 export type ApplyResult =
@@ -70,7 +77,7 @@ export async function applyVerifiedTransaction(db: Db, tx: paystack.VerifiedTran
     return { outcome: "pending" };
   }
 
-  return db.transaction(async (t) => {
+  return afterCommitEmails(db, db.transaction(async (t) => {
     const [o] = await t.select().from(orders).where(eq(orders.id, payment.orderId)).limit(1);
     const amountOk = tx.amount === payment.amountKobo && tx.amount === o.totalKobo && tx.currency === o.currency;
 
@@ -111,7 +118,7 @@ export async function applyVerifiedTransaction(db: Db, tx: paystack.VerifiedTran
     await t.update(orders).set({ needsAttention: reason }).where(eq(orders.id, o.id));
     await audit(t, null, "payment.needs_attention", "order", o.id, { reference: tx.reference, reason });
     return { outcome: "needs_attention", reason } as const;
-  });
+  }));
 }
 
 async function sendPaidEmails(db: Parameters<typeof queueEmail>[0], o: Order) {
@@ -247,7 +254,7 @@ async function applyRefundEvent(db: Db, type: string, data: Record<string, unkno
 }
 
 export async function markRefundProcessed(db: Db, refundId: string) {
-  return db.transaction(async (t) => {
+  return afterCommitEmails(db, db.transaction(async (t) => {
     const [r] = await t
       .update(refunds)
       .set({ status: "processed", updatedAt: new Date() })
@@ -278,5 +285,5 @@ export async function markRefundProcessed(db: Db, refundId: string) {
     ]);
     await queueEmail(t, { to: o.email, template: "refund_processed", subject: `Refund for order ${o.reference}`, html, text, orderId: o.id, dedupeKey: `refund:${r.id}` });
     return r;
-  });
+  }));
 }
