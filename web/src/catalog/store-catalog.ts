@@ -38,7 +38,7 @@ const ITEMS: CatalogItem[] = [
     images: [
       // Owner marked this one "should be the first one" (WhatsApp, 2026-11-24 9:32 PM).
       { url: "/assets/services/install-fringe-styled.jpg", alt: "Fringe unit installed and styled by Doreen" },
-      { url: "/assets/products/product-custom-install.jpg", alt: "A wig installed and styled by Doreen" },
+      // Owner (2026-11-26): replace the old styling pictures with the ones she sent; stand-in removed.
     ],
     publishedAt: SERVICES_LIVE,
   },
@@ -71,7 +71,6 @@ const ITEMS: CatalogItem[] = [
     ],
     images: [
       { url: "/assets/services/curls-styling-book-appointment.jpg", alt: "Long defined curls styled by Doreen" },
-      { url: "/assets/products/sdd-pixie-curls-black.jpg", alt: "Long black pixie curls styled in the salon" },
     ],
     publishedAt: SERVICES_LIVE,
   },
