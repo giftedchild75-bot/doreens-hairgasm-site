@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { eq } from "drizzle-orm";
 import { checkoutInput, nationwideId, seededDb, variantFor } from "./helpers";
 import type { Db } from "@/db/client";
-import { orders } from "@/db/schema";
+import { orders, productVariants } from "@/db/schema";
 import { createOrder } from "@/server/orders";
 import { setDbForTesting } from "@/db/client";
 import { POST as quotePost } from "@/app/api/cart/quote/route";
@@ -50,5 +50,22 @@ describe("per-account sign-in limits (audit F14)", () => {
     for (let i = 0; i < 8; i++) expect(await accountLoginAllowed(db, "admin", "owner@example.com", now)).toBe(true);
     expect(await accountLoginAllowed(db, "admin", "owner@example.com", now)).toBe(false);
     expect(await accountLoginAllowed(db, "customer", "owner@example.com", now)).toBe(true); // separate counters
+  });
+});
+
+describe("abandoned checkouts release stock promptly (audit F6)", () => {
+  it("housekeeping expires unpaid orders past the window, at most once per 15 minutes", async () => {
+    const { runHousekeepingIfDue } = await import("@/server/housekeeping");
+    const v = await variantFor(db, "nelly-gold");
+    await db.update(productVariants).set({ stockQuantity: 3 }).where(eq(productVariants.id, v.id));
+    const { order } = await createOrder(db, checkoutInput([{ variantId: v.id, quantity: 1 }], await nationwideId(db)));
+    expect((await variantFor(db, "nelly-gold")).stockQuantity).toBe(2);
+    const later = new Date(Date.now() + 2 * 3600_000); // past the 60-minute reservation
+    const first = await runHousekeepingIfDue(db, later);
+    expect(first?.cancelled).toBeGreaterThanOrEqual(1);
+    const [o] = await db.select().from(orders).where(eq(orders.id, order.id));
+    expect(o.status).toBe("cancelled");
+    expect((await variantFor(db, "nelly-gold")).stockQuantity).toBe(3);
+    expect(await runHousekeepingIfDue(db, later)).toBeNull(); // throttled
   });
 });
