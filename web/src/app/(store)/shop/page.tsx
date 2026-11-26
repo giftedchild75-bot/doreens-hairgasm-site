@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { availableFacets, catalogQuerySchema, LABELS, listCategories, PAGE_SIZE, searchCatalog, SORTS } from "@/server/catalog";
 import { ProductCard } from "@/components/ProductCard";
@@ -36,6 +37,7 @@ function Chip({ name, value, checked, label }: { name: string; value: string; ch
 
 export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   const q = catalogQuerySchema.parse(await searchParams);
+  if (q.category === "services") redirect("/services");
   const db = await getDb();
   const [result, cats, facets] = await Promise.all([searchCatalog(db, q), listCategories(db), availableFacets(db)]);
   const active = Object.entries(q).filter(([k, v]) => v !== undefined && k !== "page" && k !== "sort");
@@ -94,7 +96,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
                 <legend>Category</legend>
                 <div className="filter-options">
                   <Chip name="category" value="" checked={!q.category} label="All" />
-                  {cats.filter((c) => c.count > 0).map((c) => (
+                  {cats.filter((c) => c.count > 0 && c.slug !== "services").map((c) => (
                     <Chip key={c.slug} name="category" value={c.slug} checked={q.category === c.slug} label={c.name} />
                   ))}
                 </div>

@@ -107,6 +107,8 @@ export async function searchCatalog(db: Db, q: CatalogQuery) {
     const [c] = await db.select().from(categories).where(eq(categories.slug, q.category)).limit(1);
     where.push(c ? eq(products.categoryId, c.id) : sql`false`);
   }
+  // The shop is for things you can buy; services live on their own page (/services).
+  else where.push(eq(products.kind, "physical"));
   if (q.texture) where.push(eq(products.texture, q.texture));
   if (q.length) where.push(eq(products.lengthGroup, q.length));
   if (q.color) where.push(eq(products.colorFamily, q.color));
@@ -299,4 +301,22 @@ export async function shadeMatches(db: Db, a: { undertone?: string; length?: str
     )
     .limit(limit);
   return cardsFor(db, ids.map((r) => r.id));
+}
+
+/** Every published service with all its photos and prices, for the Services page. */
+export async function listServices(db: Db) {
+  const rows = await db
+    .select()
+    .from(products)
+    .where(and(eq(products.kind, "service"), eq(products.status, "published")))
+    .orderBy(asc(products.sortOrder), asc(products.name));
+  return Promise.all(
+    rows.map(async (p) => {
+      const [variants, images] = await Promise.all([
+        db.select().from(productVariants).where(and(eq(productVariants.productId, p.id), eq(productVariants.isActive, true))).orderBy(asc(productVariants.position)),
+        db.select().from(productImages).where(eq(productImages.productId, p.id)).orderBy(asc(productImages.position)),
+      ]);
+      return { product: p, variants, images };
+    }),
+  );
 }

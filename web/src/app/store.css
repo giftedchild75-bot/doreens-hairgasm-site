@@ -402,3 +402,24 @@ footer .foot-links { flex-wrap: wrap; justify-content: center; row-gap: 12px; }
 .start-card p { margin: 0 0 14px; font-size: 15px; }
 .start-card span { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
 .page-head .cat-intro { color: var(--ink); margin-bottom: 8px; }
+
+/* ---------- Services page: the salon side, set apart from the shop ----------
+   Blush ground instead of white, and each service reads as "work first, then
+   prices": a photo gallery of the owner's installs beside her price list. */
+.services-page { background: var(--blush); }
+.svc-list { display: grid; gap: 56px; padding-bottom: 24px; }
+.svc { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: start; padding-top: 40px; border-top: 1px solid var(--line); }
+.svc-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.svc-photo { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-md); background: var(--cream); }
+.svc-photo img { object-fit: cover; }
+.svc-photo-lead { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+.svc-gallery-1 .svc-photo-lead { aspect-ratio: 4 / 5; }
+.svc-gallery-4 .svc-photo:last-child, .svc-gallery-2 .svc-photo:last-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+.svc-info { display: grid; gap: 14px; position: sticky; top: 110px; }
+.svc-info h2 { font-family: var(--serif); font-size: clamp(28px, 4vw, 38px); margin: 0; color: var(--ink); text-wrap: balance; }
+.svc-desc { color: var(--muted); margin: 0; max-width: 46ch; }
+.svc-info .btn { justify-self: start; }
+@media (max-width: 860px) {
+  .svc { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .svc-info { position: static; }
+}

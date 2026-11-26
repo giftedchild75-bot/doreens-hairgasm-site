@@ -31,7 +31,8 @@ test.describe("storefront", () => {
 
   test("catalogue search and filters use real data", async ({ page }) => {
     await page.goto("/shop");
-    await expect(page.getByText("43 pieces")).toBeVisible();
+    // 43 in the fixture, minus its 2 services, which live on /services.
+    await expect(page.getByText("41 pieces")).toBeVisible();
     await page.goto("/shop?texture=curly&color=red");
     await expect(page.locator(".card")).toHaveCount(5);
     await expect(page.locator(".card h3")).toContainText(["Brooklyn Dark Auburn", "Jasmine — Ginger", "Karen II", "Nelly Gold", "Nelly Wine"]);
