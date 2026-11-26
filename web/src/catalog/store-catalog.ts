@@ -14,7 +14,12 @@ import type { CatalogItem } from "@/server/seed";
 
 const SERVICES_LIVE = new Date("2026-08-10T09:22:16+01:00");
 
-export const STORE_CATALOG: CatalogItem[] = [
+// Pieces with no date of their own went live with the store rebuild; the date
+// drives "The Latest Drop" on the homepage, so newer posts must carry theirs.
+const STORE_REBUILD = new Date("2026-10-26T12:00:00+01:00");
+const NOV_26_POSTS = new Date("2026-11-26T18:54:00+01:00");
+
+const ITEMS: CatalogItem[] = [
   // ---- Services: the owner's priced menu, sent on WhatsApp 2026-11-24 (one photo
   // album per service, prices in the captions — copied exactly). Photos below are
   // stand-ins from her earlier posts until the albums' own photos are saved.
@@ -30,7 +35,11 @@ export const STORE_CATALOG: CatalogItem[] = [
       { title: "5x5 install", price: 25_000 },
       { title: "Braided wig install", price: 18_000 },
     ],
-    images: [{ url: "/assets/products/product-custom-install.jpg", alt: "A wig installed and styled by Doreen" }],
+    images: [
+      // Owner marked this one "should be the first one" (WhatsApp, 2026-11-24 9:32 PM).
+      { url: "/assets/services/install-fringe-styled.jpg", alt: "Fringe unit installed and styled by Doreen" },
+      { url: "/assets/products/product-custom-install.jpg", alt: "A wig installed and styled by Doreen" },
+    ],
     publishedAt: SERVICES_LIVE,
   },
   {
@@ -60,7 +69,10 @@ export const STORE_CATALOG: CatalogItem[] = [
       { title: "Long hair", price: 12_000 },
       { title: "With frontal", price: 14_000 },
     ],
-    images: [{ url: "/assets/products/sdd-pixie-curls-black.jpg", alt: "Long black pixie curls styled in the salon" }],
+    images: [
+      { url: "/assets/services/curls-styling-book-appointment.jpg", alt: "Long defined curls styled by Doreen" },
+      { url: "/assets/products/sdd-pixie-curls-black.jpg", alt: "Long black pixie curls styled in the salon" },
+    ],
     publishedAt: SERVICES_LIVE,
   },
   {
@@ -183,8 +195,10 @@ export const STORE_CATALOG: CatalogItem[] = [
     specs: ['Bouncy ponytail 18"', 'Swiss lace 14"', "Combo"],
     variants: [{ title: "Default", price: 70_000, lengthInches: 18, laceType: "Swiss lace" }],
     images: [
+      // Owner (2026-11-26): the old collage showed the hair too small. Split into single photos.
+      { url: "/assets/products/bouncy-ponytail-combo-worn.jpg", alt: "Sleek bouncy ponytail worn, side view" },
       { url: "/assets/products/bouncy-ponytail-combo-2.jpg", alt: "Bouncy ponytail combo in its Doreen's Hairgasm packaging" },
-      { url: "/assets/products/bouncy-ponytail-combo-1.jpg", alt: "Bouncy ponytail combo — packed and styled looks" },
+      { url: "/assets/products/bouncy-ponytail-combo-worn-2.jpg", alt: "Bouncy ponytail worn, curls falling down the back" },
     ],
   },
   {
@@ -197,6 +211,46 @@ export const STORE_CATALOG: CatalogItem[] = [
     specs: ['Deepwave ponytail 30"', 'Swiss lace frontal 14"', "Combo"],
     variants: [{ title: "Default", price: 58_000, lengthInches: 30, laceType: "Swiss lace frontal" }],
     images: [{ url: "/assets/products/deepwave-ponytail-combo-1.jpg", alt: "Deepwave ponytail with Swiss lace frontal, worn" }],
+  },
+  // ---- Added from the owner's WhatsApp posts of 2026-11-26 (captions copied exactly).
+  {
+    name: "SDD Factory-Made Pixie Curls",
+    publishedAt: NOV_26_POSTS,
+    description: "SDD factory-made pixie curls. Priced by length, 10\" to 20\".",
+    kind: "physical",
+    category: "wigs",
+    texture: "curly",
+    colorFamily: "black",
+    specs: ["SDD", "Factory-made", "Pixie curls"],
+    variants: [
+      { title: '10"', price: 110_000, lengthInches: 10 },
+      { title: '12"', price: 130_000, lengthInches: 12 },
+      { title: '14"', price: 158_000, lengthInches: 14 },
+      { title: '16"', price: 170_000, lengthInches: 16 },
+      { title: '18"', price: 195_000, lengthInches: 18 },
+      { title: '20"', price: 220_000, lengthInches: 20 },
+    ],
+    images: [
+      { url: "/assets/products/sdd-factory-pixie-curls-1.jpg", alt: "SDD factory-made pixie curls on a mannequin with pink bow clips" },
+      { url: "/assets/products/sdd-factory-pixie-curls-2.jpg", alt: "SDD factory-made pixie curls held up to show the lace" },
+    ],
+  },
+  {
+    name: "13x6 HD Frontal Lace 22\"",
+    publishedAt: NOV_26_POSTS,
+    description: "22\" with a 13x6 HD frontal lace, 400g. Also available in 300g — message us on WhatsApp for that price.",
+    kind: "physical",
+    category: "wigs",
+    texture: "wavy",
+    lengthGroup: "long",
+    colorFamily: "brown",
+    specs: ['22"', "13x6 HD lace", "Frontal", "400g (300g on request)"],
+    variants: [{ title: '22" · 400g', price: 655_000, lengthInches: 22, laceType: "13x6 HD frontal" }],
+    images: [
+      { url: "/assets/products/13x6-hd-frontal-22-worn.jpg", alt: "Brown 13x6 HD frontal unit worn in the studio, bouncy curls" },
+      { url: "/assets/products/13x6-hd-frontal-22-mannequin.jpg", alt: "Brown 13x6 HD frontal unit on a mannequin beside the Doreen's Hairgasm bag" },
+      { url: "/assets/products/13x6-hd-frontal-22-bundle.jpg", alt: "The brown curls beside the Doreen's Hairgasm bag" },
+    ],
   },
   {
     name: "13x4 Swiss Frontal Lace",
@@ -262,3 +316,5 @@ export const STORE_CATALOG: CatalogItem[] = [
     ],
   },
 ];
+
+export const STORE_CATALOG: CatalogItem[] = ITEMS.map((item) => ({ ...item, publishedAt: item.publishedAt ?? STORE_REBUILD }));

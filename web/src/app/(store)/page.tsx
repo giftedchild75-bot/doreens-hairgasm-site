@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getDb } from "@/db/client";
-import { bestsellers, categoryCovers, featuredProducts, listCategories, lookbook } from "@/server/catalog";
+import { bestsellers, categoryCovers, featuredProducts, latestDrop, listCategories, listServices, lookbook } from "@/server/catalog";
+import { LoadMore } from "@/components/LoadMore";
+import { formatNaira } from "@/lib/money";
 import { ProductCard } from "@/components/ProductCard";
 import { Lookbook } from "@/components/Lookbook";
 import { ShadeFinder } from "@/components/ShadeFinder";
@@ -10,6 +12,12 @@ import { brand, env, whatsappLink } from "@/lib/env";
 import type { ProductCard as Card } from "@/server/catalog";
 
 export const dynamic = "force-dynamic";
+
+const BOLD_LOOKS = [
+  { src: "/assets/products/13x6-hd-frontal-22-worn.jpg", alt: "Brown 13x6 HD frontal unit with bouncy curls, worn in the studio", label: "13x6 HD Frontal", href: "/products/13x6-hd-frontal-lace-22" },
+  { src: "/assets/products/deepwave-ponytail-combo-1.jpg", alt: "Long deepwave ponytail with a Swiss lace frontal, worn", label: "Deepwave Ponytail", href: "/products/deepwave-ponytail-swiss-lace-frontal-combo" },
+  { src: "/assets/products/sdd-vietnam-bone-straight-fringe-cajun.jpg", alt: "Ginger bone straight unit with a fringe, worn in the studio", label: "Bone Straight Fringe", href: "/products/sdd-vietnam-bone-straight-2x6-closure-fringe" },
+];
 
 function Rail({ id, num, eyebrow, title, intro, items, cta }: {
   id: string; num: string; eyebrow: string; title: string; intro?: string; items: Card[]; cta?: { href: string; label: string };
@@ -39,8 +47,8 @@ function Rail({ id, num, eyebrow, title, intro, items, cta }: {
 
 export default async function Home() {
   const db = await getDb();
-  const [featured, best, cats, covers, looks] = await Promise.all([
-    featuredProducts(db, 6), bestsellers(db), listCategories(db), categoryCovers(db), lookbook(db),
+  const [featured, best, cats, covers, looks, latest, services] = await Promise.all([
+    featuredProducts(db, 24), bestsellers(db), listCategories(db), categoryCovers(db), lookbook(db), latestDrop(db, 4), listServices(db),
   ]);
   const wa = whatsappLink("Hi Doreen! I'd love to place an order 💛");
   const help = whatsappLink("Hi Doreen! Can you help me choose? My budget is … and I like …");
@@ -58,7 +66,7 @@ export default async function Home() {
         <div className="hero-glow" id="hero-glow" aria-hidden="true" />
         <div className="hero-overlay">
           <div className="hero-copy">
-            <div className="eyebrow">Wigs · Closures · Styling — {brand.location}</div>
+            <div className="eyebrow">Wigs · Ponytails · Styling — {brand.location}</div>
             <h1>Your hair,<br /><em>your crown.</em></h1>
             <p className="lead">Wigs, frontals and ponytail combos, styled and photographed in our own studio. Every price is on the page — and a real person on WhatsApp will help you choose length, lace and colour before you buy.</p>
             <div className="hero-actions">
@@ -75,9 +83,57 @@ export default async function Home() {
         </div>
       </div>
 
-      <Rail id="collection" num="02" eyebrow="The Collection" title="In the Studio Now" items={featured}
-        intro="Our current pieces, photographed as they are. Tap a style to see every length, colour and lace option with its price."
-        cta={{ href: "/shop", label: "Shop all pieces" }} />
+      {featured.length > 0 && (
+        <section id="collection" className="section-tight">
+          <div className="container">
+            <div className="section-head" data-reveal>
+              <div className="section-num" aria-hidden="true">02</div>
+              <div className="section-eyebrow">The Collection</div>
+              <h2>In the Studio Now</h2>
+              <p>Our current pieces, photographed as they are. Tap a style to see every length, colour and lace option with its price.</p>
+            </div>
+            <LoadMore allHref="/shop">{featured.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}</LoadMore>
+          </div>
+        </section>
+      )}
+
+      {/* Owner's request (2026-11-26): two or three bold pictures after the wigs. */}
+      <section className="bold-looks" aria-label="Looks from the studio">
+        {BOLD_LOOKS.map((l) => (
+          <Link key={l.href} className="bold-look" href={l.href}>
+            <Image src={l.src} alt={l.alt} fill sizes="(max-width: 720px) 100vw, 34vw" />
+            <span className="bold-look-label">{l.label}</span>
+          </Link>
+        ))}
+      </section>
+
+      <Rail id="latest-drop" num="03" eyebrow="Just in" title="The Latest Drop" items={latest}
+        intro="The newest pieces from the studio." cta={{ href: "/shop?sort=newest", label: "Shop new arrivals" }} />
+
+      {services.length > 0 && (
+        <section className="section-tight services-band" id="services">
+          <div className="container">
+            <div className="section-head" data-reveal>
+              <div className="section-eyebrow">Salon services</div>
+              <h2>Styling by Doreen</h2>
+              <p>Installs, straightening, curls and glueless hairlines. See her work and prices, then book on WhatsApp.</p>
+            </div>
+            <div className="svc-teasers">
+              {services.map(({ product: p, variants, images }) => {
+                const from = Math.min(...variants.map((v) => v.salePriceKobo ?? v.priceKobo));
+                return (
+                  <Link key={p.id} className="svc-teaser" href={`/services#${p.slug}`}>
+                    <div className="svc-teaser-media">{images[0] && <Image src={images[0].url} alt="" fill sizes="(max-width: 720px) 45vw, 260px" />}</div>
+                    <h3>{p.name}</h3>
+                    <span>{variants.length > 1 ? "From " : ""}{formatNaira(from)}</span>
+                  </Link>
+                );
+              })}
+            </div>
+            <p style={{ textAlign: "center", marginTop: 28 }}><Link className="btn btn-primary" href="/services">See all services &amp; prices</Link></p>
+          </div>
+        </section>
+      )}
 
       {cats.some((c) => c.count > 0) && (
         <section className="section-tight" id="categories" style={{ background: "var(--blush)" }}>

@@ -423,3 +423,52 @@ footer .foot-links { flex-wrap: wrap; justify-content: center; row-gap: 12px; }
   .svc { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .svc-info { position: static; }
 }
+
+/* ---------- Product cards: shop-style pill button + two per row on phones ----------
+   Owner's request (2026-11-26, erikahair.com as the reference): pieces sit two
+   side by side while scrolling, each with its name, price and an Add to cart pill. */
+.card { display: flex; flex-direction: column; }
+.card-body { display: flex; flex-direction: column; flex: 1; }
+.card-foot { margin-top: auto; }
+.card-cta {
+  display: block; width: 100%; margin-top: 12px; padding: 10px 12px; text-align: center;
+  font: inherit; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
+  color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: var(--radius); cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.card-cta:hover, .card-cta:focus-visible { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+@media (max-width: 720px) {
+  .grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 4px 0 20px; }
+  .grid-products .card { border-radius: var(--radius-md); }
+  .grid-products .card:hover { transform: none; }
+  .grid-products .card-body { padding: 10px 10px 12px; }
+  .grid-products .card-body h3 { font-size: 15px; line-height: 1.25; margin-bottom: 4px; }
+  .grid-products .card-body p.desc, .grid-products .swatches, .grid-products .card-index { display: none; }
+  .grid-products .card-cta { padding: 8px 6px; font-size: 10px; letter-spacing: 0.06em; }
+}
+@media (max-width: 720px) { .grid-products .card-media { margin: 6px; } }
+.load-more { text-align: center; margin-top: 28px; }
+
+/* Bold looks: two or three big, full-bleed photos between the shop and the services. */
+.bold-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-block: 12px; }
+.bold-look { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; background: var(--ink); }
+.bold-look img { object-fit: cover; transition: transform 0.8s cubic-bezier(.2,.8,.2,1); }
+.bold-look:hover img { transform: scale(1.04); }
+.bold-look-label {
+  position: absolute; left: 16px; bottom: 16px; padding: 8px 16px; border-radius: var(--radius);
+  background: var(--glass-bg-strong); color: var(--burgundy-deep); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+}
+@media (max-width: 720px) {
+  .bold-looks { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .bold-look { aspect-ratio: 4 / 5; }
+}
+
+/* Services band on the homepage: set apart on blush, like the Services page. */
+.services-band { background: var(--blush); }
+.svc-teasers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.svc-teaser { display: grid; gap: 8px; text-decoration: none; color: var(--ink); }
+.svc-teaser-media { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-md); overflow: hidden; background: var(--cream); }
+.svc-teaser-media img { object-fit: cover; }
+.svc-teaser h3 { font-family: var(--serif); font-size: 18px; margin: 4px 0 0; }
+.svc-teaser span { color: var(--burgundy); font-size: 13px; }
+@media (max-width: 860px) { .svc-teasers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }

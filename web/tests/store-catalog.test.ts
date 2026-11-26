@@ -23,8 +23,8 @@ describe("owner's catalogue", () => {
   it("contains only the owner's current products and services (the 41-wig range is retired)", async () => {
     const names = (await db.select({ n: products.name }).from(products)).map((r) => r.n).sort();
     expect(names).toEqual([
-      "13x4 Swiss Frontal Lace", "Bouncy Ponytail & Swiss Lace Combo", "Deepwave Ponytail & Swiss Lace Frontal Combo", "Futura Wig",
-      "Hair Installation", "Hairline Customisation", "Messy Bun & Swiss Frontal Combo", "Pixie & Deepwave Curls Styling", "Pixie Curls Fringe", "Pixie Cut Wig", "SDD Bob Wig (Factory Wig)", "SDD Bounce FW 5x5", "SDD Pixie Curls",
+      "13x4 Swiss Frontal Lace", "13x6 HD Frontal Lace 22\"", "Bouncy Ponytail & Swiss Lace Combo", "Deepwave Ponytail & Swiss Lace Frontal Combo", "Futura Wig",
+      "Hair Installation", "Hairline Customisation", "Messy Bun & Swiss Frontal Combo", "Pixie & Deepwave Curls Styling", "Pixie Curls Fringe", "Pixie Cut Wig", "SDD Bob Wig (Factory Wig)", "SDD Bounce FW 5x5", "SDD Factory-Made Pixie Curls", "SDD Pixie Curls",
       "SDD Vietnam Bone Straight 2x6 Closure Fringe", "SDD Vietnamese Bone Straight", "Straightening Service",
     ]);
   });
@@ -41,6 +41,12 @@ describe("owner's catalogue", () => {
       const { p } = await variantsOf(slug);
       expect([p.kind, p.status]).toEqual(["service", "published"]);
     }
+  });
+
+  it("adds her 2026-11-26 posts with her prices exactly", async () => {
+    const menu = async (slug: string) => (await variantsOf(slug)).vs.map((v) => [v.title, v.priceKobo / 100]);
+    expect(await menu("sdd-factory-made-pixie-curls")).toEqual([['10"', 110000], ['12"', 130000], ['14"', 158000], ['16"', 170000], ['18"', 195000], ['20"', 220000]]);
+    expect(await menu("13x6-hd-frontal-lace-22")).toEqual([['22" · 400g', 655000]]);
   });
 
   it("uses her prices exactly", async () => {

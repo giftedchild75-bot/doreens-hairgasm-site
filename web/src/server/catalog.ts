@@ -49,6 +49,8 @@ export interface ProductCard {
   compareAtKobo: number | null; // regular price when on sale
   inStock: boolean; // false only when every variant is tracked and at 0
   categorySlug: string | null;
+  /** Set when the piece has exactly one buyable option, so the card can add it straight to the bag. */
+  quickAdd: { variantId: string; title: string } | null;
 }
 
 const minPrice = sql<number>`MIN(COALESCE(${productVariants.salePriceKobo}, ${productVariants.priceKobo}))`;
@@ -85,6 +87,10 @@ async function cardsFor(db: Db, ids: string[]): Promise<ProductCard[]> {
       compareAtKobo: cheapest.salePriceKobo !== null ? cheapest.priceKobo : null,
       inStock: vs.some((v) => v.stockQuantity === null || v.stockQuantity > 0),
       categorySlug: r.cat,
+      quickAdd:
+        r.p.kind === "physical" && vs.length === 1 && (vs[0].stockQuantity === null || vs[0].stockQuantity > 0)
+          ? { variantId: vs[0].id, title: vs[0].title }
+          : null,
     }];
   });
 }
@@ -319,4 +325,15 @@ export async function listServices(db: Db) {
       return { product: p, variants, images };
     }),
   );
+}
+
+/** The newest pieces for sale, newest first ("The Latest Drop" on the homepage). */
+export async function latestDrop(db: Db, limit = 4) {
+  const ids = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(and(eq(products.status, "published"), eq(products.kind, "physical")))
+    .orderBy(desc(products.publishedAt), asc(products.sortOrder))
+    .limit(limit);
+  return cardsFor(db, ids.map((r) => r.id));
 }

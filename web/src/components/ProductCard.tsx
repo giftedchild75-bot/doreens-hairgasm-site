@@ -4,6 +4,7 @@ import type { ProductCard as Card } from "@/server/catalog";
 import { formatNaira } from "@/lib/money";
 import { swatch } from "@/lib/swatch";
 import { SaveButton } from "./SaveButton";
+import { CardAction } from "./CardAction";
 
 const SIZES = "(max-width: 720px) 90vw, (max-width: 1140px) 45vw, 360px";
 
@@ -37,8 +38,8 @@ export function ProductCard({ p, index }: { p: Card; index?: number }) {
             {p.compareAtKobo && <s>{formatNaira(p.compareAtKobo)}</s>}
             {formatNaira(p.priceKobo)}
           </span>
-          <Link className="mini-link" href={`/products/${p.slug}`}>{p.kind === "service" ? "Book" : "Shop"}</Link>
         </div>
+        <CardAction p={p} />
       </div>
     </article>
   );
