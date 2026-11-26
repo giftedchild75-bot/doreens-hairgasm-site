@@ -87,7 +87,8 @@ export async function createOrder(
   const [existing] = await db.select().from(orders).where(eq(orders.checkoutKey, input.checkoutKey)).limit(1);
   if (existing) return { order: existing, accessToken: orderLinkToken(existing.id), reused: true };
 
-  return db.transaction(async (tx) => {
+  try {
+    return await db.transaction(async (tx) => {
     const quote = await quoteCart(tx, input, opts.now);
     if (quote.problems.length) throw new CheckoutError("Your bag needs attention.", quote.problems);
     if (!quote.selectedShipping) throw new CheckoutError("Choose a delivery method.");
@@ -184,6 +185,13 @@ export async function createOrder(
     await tx.insert(orderEvents).values({ orderId: order.id, toStatus: "pending_payment", message: "Order placed, awaiting payment" });
     return { order, accessToken, reused: false };
   });
+  } catch (err) {
+    // Two "Place order" requests with the same key raced past the check above: the unique
+    // key lets only one in, so hand back that order instead of an error (audit F13).
+    const [raced] = await db.select().from(orders).where(eq(orders.checkoutKey, input.checkoutKey)).limit(1);
+    if (raced) return { order: raced, accessToken: orderLinkToken(raced.id), reused: true };
+    throw err;
+  }
 }
 
 /** Puts reserved stock back (once). Safe to call repeatedly. */

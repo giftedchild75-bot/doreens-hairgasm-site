@@ -6,12 +6,14 @@ import { getDb } from "@/db/client";
 import { customers, orders } from "@/db/schema";
 import { clientIp, requireCustomer, signInCustomer, signOut } from "@/server/auth";
 import { authenticateCustomer, registerCustomer, requestPasswordReset, resetPassword, sendVerificationEmail } from "@/server/customers";
-import { rateLimit } from "@/server/ratelimit";
-import { queueEmail, renderEmail } from "@/server/email";
+import { accountLoginAllowed, rateLimit } from "@/server/ratelimit";
+import { emailEnabled, queueEmail, renderEmail } from "@/server/email";
 import { orderLink } from "@/server/orders";
 import type { ActionState } from "@/components/ActionForm";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "");
+/** Never claim an email was sent while no email provider is set up (audit F2). */
+const EMAIL_OFF = "We can't send emails from the website yet. Please message us on WhatsApp and we'll help you.";
 
 async function limited(key: string, limit: number, windowSec: number) {
   const db = await getDb();
@@ -25,12 +27,21 @@ export async function registerAction(_: ActionState, fd: FormData): Promise<Acti
     throw e;
   });
   if (!parsed.ok) return { error: parsed.error };
+  if (!parsed.signIn) {
+    return {
+      ok: emailEnabled()
+        ? "You've ordered with us before using this email. We've sent a link to that inbox: open it to set your password and see your orders."
+        : "You've ordered with us before using this email. To set up your account, message us on WhatsApp and we'll help you.",
+    };
+  }
   await signInCustomer(parsed.customer.id);
   redirect("/account");
 }
 
 export async function loginAction(_: ActionState, fd: FormData): Promise<ActionState> {
   if (await limited("login", 10, 900)) return { error: "Too many sign-in attempts — please wait 15 minutes." };
+  if (!(await accountLoginAllowed(await getDb(), "customer", s(fd, "email"))))
+    return { error: "Too many sign-in attempts for this account — please wait 15 minutes." };
   const c = await authenticateCustomer(await getDb(), s(fd, "email"), s(fd, "password"));
   if (!c) return { error: "Email or password is incorrect." };
   await signInCustomer(c.id);
@@ -39,6 +50,7 @@ export async function loginAction(_: ActionState, fd: FormData): Promise<ActionS
 
 export async function forgotAction(_: ActionState, fd: FormData): Promise<ActionState> {
   if (await limited("forgot", 5, 3600)) return { error: "Too many requests — please try again later." };
+  if (!emailEnabled()) return { error: EMAIL_OFF };
   await requestPasswordReset(await getDb(), s(fd, "email"));
   return { ok: "If an account exists for that email, we've sent a reset link. Check your inbox (and spam folder)." };
 }
@@ -72,6 +84,7 @@ export async function logoutAction() {
  */
 export async function lookupAction(_: ActionState, fd: FormData): Promise<ActionState> {
   if (await limited("lookup", 5, 900)) return { error: "Too many lookups — please wait 15 minutes." };
+  if (!emailEnabled()) return { error: EMAIL_OFF };
   const db = await getDb();
   const ref = s(fd, "reference").trim().toUpperCase();
   const email = s(fd, "email").trim().toLowerCase();
@@ -87,6 +100,7 @@ export async function resendVerificationAction(): Promise<ActionState> {
   const c = await requireCustomer();
   if (c.emailVerifiedAt) return { ok: "Your email is already confirmed." };
   if (await limited("verify", 3, 3600)) return { error: "Too many requests — please try again later." };
+  if (!emailEnabled()) return { error: EMAIL_OFF };
   await sendVerificationEmail(await getDb(), c);
   return { ok: "Confirmation email sent — check your inbox." };
 }

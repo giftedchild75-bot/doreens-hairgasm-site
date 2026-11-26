@@ -53,6 +53,7 @@ export function checkoutInput(lines: { variantId: string; quantity: number }[], 
 export function fakePaystack() {
   const verify = new Map<string, Partial<VerifiedTransaction>>();
   const calls: { url: string; body?: unknown }[] = [];
+  const fake = { verify, calls, refundFails: false };
   setPaystackFetchForTesting(async (url, init) => {
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
     const ok = (data: unknown) => new Response(JSON.stringify({ status: true, message: "ok", data }), { status: 200 });
@@ -67,10 +68,13 @@ export function fakePaystack() {
       if (!t) return new Response(JSON.stringify({ status: false, message: "Transaction reference not found" }), { status: 400 });
       return ok({ id: 1, reference: ref, currency: "NGN", channel: "card", ...t });
     }
-    if (url.endsWith("/refund")) return ok({ id: Math.floor(Math.random() * 1e9), status: "pending" });
+    if (url.endsWith("/refund")) {
+      if (fake.refundFails) return new Response(JSON.stringify({ status: false, message: "Refund declined" }), { status: 400 });
+      return ok({ id: Math.floor(Math.random() * 1e9), status: "pending" });
+    }
     return new Response("not found", { status: 404 });
   });
-  return { verify, calls };
+  return fake;
 }
 
 export function signedWebhook(payload: unknown) {

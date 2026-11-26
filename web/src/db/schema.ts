@@ -450,9 +450,14 @@ export const emailMessages = pgTable(
     status: emailStatus("status").notNull().default("queued"),
     providerMessageId: text("provider_message_id"),
     error: text("error"),
+    // Kept so a message that couldn't be sent can be retried later (audit F3).
+    html: text("html"),
+    textBody: text("text_body"),
+    attempts: integer("attempts").notNull().default(0),
+    lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
-  (t) => [index("email_messages_order_idx").on(t.orderId)],
+  (t) => [index("email_messages_order_idx").on(t.orderId), index("email_messages_status_idx").on(t.status)],
 );
 
 export const newsletterSubscribers = pgTable("newsletter_subscribers", {

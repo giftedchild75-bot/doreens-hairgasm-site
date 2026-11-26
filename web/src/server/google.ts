@@ -9,6 +9,7 @@ import type { Db } from "@/db/client";
 import { customers } from "@/db/schema";
 import { env } from "@/lib/env";
 import { randomToken } from "@/lib/tokens";
+import { destroyAllCustomerSessions } from "./sessions";
 
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -104,16 +105,25 @@ export async function customerForGoogle(db: Db, g: GoogleIdentity) {
   const [byEmail] = await db.select().from(customers).where(eq(customers.email, g.email)).limit(1);
   if (byEmail) {
     if (byEmail.googleSub) throw new Error("This email is already linked to a different Google account");
-    const [c] = await db
-      .update(customers)
-      .set({
-        googleSub: g.sub,
-        name: byEmail.name ?? g.name,
-        emailVerifiedAt: byEmail.emailVerifiedAt ?? new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(customers.id, byEmail.id))
-      .returning();
+    // A password set before the inbox was ever confirmed may belong to someone else
+    // (anyone can type any email at registration). Google has now proved who owns the
+    // inbox, so that password is removed and every session it opened is ended.
+    const untrustedPassword = byEmail.passwordHash !== null && byEmail.emailVerifiedAt === null;
+    const c = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(customers)
+        .set({
+          googleSub: g.sub,
+          name: byEmail.name ?? g.name,
+          emailVerifiedAt: byEmail.emailVerifiedAt ?? new Date(),
+          ...(untrustedPassword ? { passwordHash: null } : {}),
+          updatedAt: new Date(),
+        })
+        .where(eq(customers.id, byEmail.id))
+        .returning();
+      if (untrustedPassword) await destroyAllCustomerSessions(tx, byEmail.id);
+      return row;
+    });
     return c;
   }
 

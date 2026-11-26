@@ -93,7 +93,7 @@ describe("Google accounts", () => {
     const r = await registerCustomer(db, { name: "Chi", email: "chi@gmail.com", password: "long-enough-password" });
     expect(r.ok).toBe(true);
     const c = await customerForGoogle(db, { sub: "g-2", email: "chi@gmail.com", name: "Chioma" });
-    expect(c.id).toBe(r.ok ? r.customer.id : "");
+    expect(c.id).toBe(r.ok && r.signIn ? r.customer.id : "");
     expect(c.googleSub).toBe("g-2");
     expect(c.name).toBe("Chi"); // keeps the name they chose
     expect(c.emailVerifiedAt).not.toBeNull(); // Google has verified the inbox

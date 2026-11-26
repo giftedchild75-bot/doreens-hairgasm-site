@@ -61,17 +61,33 @@ export async function registerCustomer(db: Db, raw: unknown) {
   if (existing?.passwordHash) {
     return { ok: false as const, error: "An account with this email already exists — sign in or reset your password." };
   }
-  // A previous guest can claim their order history, but only after proving they own
-  // the inbox: emailVerifiedAt stays NULL until the emailed link is used.
-  const [c] = existing
-    ? await db
-        .update(customers)
-        .set({ passwordHash, name: input.name, emailVerifiedAt: null, updatedAt: new Date() })
-        .where(eq(customers.id, existing.id))
-        .returning()
-    : await db.insert(customers).values({ email: input.email, name: input.name, passwordHash }).returning();
+  if (existing?.googleSub) {
+    return { ok: false as const, error: "This email signs in with Google. Use “Continue with Google”." };
+  }
+  if (existing) {
+    // A guest (someone who ordered without an account) already uses this address. Whoever is
+    // registering hasn't proved they own the inbox, so nothing on that record changes and
+    // nobody is signed in: the inbox owner gets a one-time link to set a password.
+    await sendSetPasswordEmail(db, existing);
+    return { ok: true as const, signIn: false as const };
+  }
+  const [c] = await db.insert(customers).values({ email: input.email, name: input.name, passwordHash }).returning();
   await sendVerificationEmail(db, c);
-  return { ok: true as const, customer: c };
+  return { ok: true as const, signIn: true as const, customer: c };
+}
+
+/** One-time link for a guest who wants an account: setting the password also verifies the inbox. */
+async function sendSetPasswordEmail(db: Db, c: { id: string; email: string }) {
+  const token = await issueToken(db, c.id, "password_reset", 24 * 3600_000);
+  const { html, text } = renderEmail(
+    "Set your password",
+    [
+      "Someone asked to create a Doreen's Hairgasm account with this email address. You've ordered with us before, so your order history is waiting.",
+      "Use this link to choose a password. It works once and expires in 24 hours. If this wasn't you, ignore this email and nothing changes.",
+    ],
+    { label: "Set my password", url: `${env.siteUrl}/account/reset?t=${token}` },
+  );
+  await queueEmail(db, { to: c.email, template: "password_reset", subject: "Set your password — Doreen's Hairgasm", html, text });
 }
 
 export async function verifyEmail(db: Db, token: string) {
