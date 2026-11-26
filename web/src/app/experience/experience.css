@@ -1,0 +1,78 @@
+/* The Crown Room: deliberately one dark, cinematic look (no light theme), with the brand's
+   Playfair Display for titles and Montserrat for small type. The DOM layer stays thin:
+   the world is the experience. */
+:root:has(.cr-root), :root:has(.cr-fallback) { background: #0d0306; color-scheme: dark; }
+body:has(.cr-root), body:has(.cr-fallback), body:has(.cr-boot) { background: #0d0306; color: #f7ede1; margin: 0; }
+
+.cr-boot { position: fixed; inset: 0; background: #0d0306; }
+.cr-root { position: relative; }
+.cr-canvas { position: fixed !important; inset: 0; width: 100vw !important; height: 100vh !important; height: 100dvh !important; z-index: 0; touch-action: pan-y; }
+.cr-track { position: relative; z-index: 1; height: 1000vh; pointer-events: none; }
+.cr-track section { display: block; }
+
+.cr-ui { position: fixed; z-index: 5; font-family: Montserrat, Arial, sans-serif; }
+.cr-top { top: env(safe-area-inset-top, 0px); left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px max(20px, env(safe-area-inset-right, 0px)) 18px max(20px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+.cr-top > * { pointer-events: auto; }
+.cr-mark { font-family: "Playfair Display", Georgia, serif; font-size: 19px; letter-spacing: 0.06em; color: #f7ede1; text-decoration: none; text-transform: uppercase; }
+.cr-mark em { font-family: "Alex Brush", cursive; text-transform: none; font-style: normal; font-size: 26px; letter-spacing: 0; color: #f3c9d3; margin-left: 4px; }
+.cr-top-actions { display: flex; gap: 8px; }
+.cr-chip { font: inherit; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #f7ede1; background: rgba(13, 3, 6, 0.35);
+  border: 1px solid rgba(247, 237, 225, 0.35); border-radius: 999px; padding: 10px 16px; cursor: pointer; text-decoration: none; backdrop-filter: blur(6px); min-height: 40px; display: inline-flex; align-items: center; }
+.cr-chip--solid { background: #f7ede1; color: #430a1a; border-color: #f7ede1; }
+.cr-chip:focus-visible, .cr-btn:focus-visible, .cr-mark:focus-visible { outline: 2px solid #ffc46b; outline-offset: 3px; }
+
+.cr-caption { left: max(24px, env(safe-area-inset-left, 0px)); bottom: calc(40px + env(safe-area-inset-bottom, 0px)); max-width: min(560px, calc(100vw - 48px)); pointer-events: none;
+  animation: cr-cut 1.4s cubic-bezier(.2, .8, .2, 1) both; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
+.cr-eyebrow { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: #ffc46b; }
+.cr-title { margin: 0; font-family: "Playfair Display", Georgia, serif; font-weight: 500; font-size: clamp(34px, 6.4vw, 84px); line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+.cr-line { margin: 14px 0 0; font-size: 14px; letter-spacing: 0.04em; color: rgba(247, 237, 225, 0.75); }
+.cr-caption.is-quiet { animation: none; opacity: 0; transition: opacity 0.8s ease; }
+.cr-short { display: none; }
+@keyframes cr-cut { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+.cr-rail { right: max(22px, env(safe-area-inset-right, 0px)); top: 22vh; height: 56vh; width: 2px; background: rgba(247, 237, 225, 0.15); pointer-events: none; }
+.cr-rail-fill { position: absolute; left: 0; top: 0; width: 2px; height: calc(var(--p, 0) * 100%); background: #ffc46b; }
+.cr-rail-tick { position: absolute; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: rgba(247, 237, 225, 0.3); transition: background 0.4s; }
+.cr-rail-tick.on { background: #ffc46b; box-shadow: 0 0 12px #ffc46b; }
+.cr-rail-tick b { position: absolute; right: 18px; top: -4px; white-space: nowrap; font-weight: 400; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(247, 237, 225, 0.55); }
+
+.cr-tip { position: fixed; z-index: 6; left: 0; top: 0; pointer-events: none; font-family: Montserrat, Arial, sans-serif; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: #430a1a; background: #f7ede1; padding: 8px 12px; border-radius: 999px; opacity: 0; transition: opacity 0.25s; }
+.cr-tip.on { opacity: 1; }
+.cr-flash { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #fff6ea 0%, #ffd0a8 35%, rgba(255, 140, 170, 0.6) 70%, rgba(67, 10, 26, 0) 100%); }
+
+.cr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cr-sr a:focus { position: fixed; z-index: 20; top: 70px; left: 20px; width: auto; height: auto; clip: auto; padding: 10px 14px; background: #f7ede1; color: #430a1a; border-radius: 8px; }
+
+.cr-loader { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 60%, #2a0d1f 0%, #0d0306 70%);
+  transition: opacity 1.2s ease, visibility 1.2s; font-family: Montserrat, Arial, sans-serif; text-align: center; padding: 24px; }
+.cr-loader.is-gone { opacity: 0; visibility: hidden; }
+.cr-loader-inner { display: grid; justify-items: center; gap: 14px; max-width: 420px; }
+.cr-crown { width: 72px; fill: none; stroke: #ffc46b; stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(0 0 12px rgba(255, 196, 107, 0.6)); animation: cr-glow 2.4s ease-in-out infinite; }
+@keyframes cr-glow { 50% { filter: drop-shadow(0 0 24px rgba(255, 196, 107, 0.9)); } }
+.cr-load-pct { margin: 0; font-size: 13px; letter-spacing: 0.1em; color: rgba(247, 237, 225, 0.75); font-variant-numeric: tabular-nums; }
+.cr-btn { font: inherit; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #430a1a; background: #f7ede1; border: 0; border-radius: 999px;
+  padding: 16px 34px; cursor: pointer; text-decoration: none; min-height: 48px; display: inline-flex; align-items: center; transition: transform 0.3s, box-shadow 0.3s; }
+.cr-btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255, 196, 107, 0.35); }
+.cr-btn:disabled { opacity: 0.5; cursor: progress; }
+.cr-hint { margin: 4px 0 0; font-size: 11px; letter-spacing: 0.08em; color: rgba(247, 237, 225, 0.5); }
+.cr-skip { font-size: 12px; color: rgba(247, 237, 225, 0.7); }
+
+.cr-fallback { min-height: 100vh; display: grid; place-content: center; justify-items: start; gap: 12px; padding: 24px; max-width: 520px; margin: 0 auto; font-family: Montserrat, Arial, sans-serif; }
+.cr-fallback h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 500; font-size: 36px; margin: 0; }
+
+@media (max-width: 720px) {
+  .cr-rail { display: none; }
+  .cr-caption { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .cr-chip { padding: 8px 12px; font-size: 10px; }
+  .cr-long { display: none; }
+  .cr-short { display: inline; }
+  .cr-mark { font-size: 15px; }
+  .cr-mark em { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-caption { animation: none; }
+  .cr-crown { animation: none; }
+}

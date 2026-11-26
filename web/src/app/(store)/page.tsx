@@ -72,6 +72,7 @@ export default async function Home() {
             <div className="hero-actions">
               <Link className="btn btn-primary" href="/shop">Shop the collection</Link>
               <a className="link-underline" href={help} target="_blank" rel="noopener">Help me choose</a>
+              <Link className="link-underline" href="/experience">Step into the Crown Room (3D)</Link>
             </div>
           </div>
         </div>
