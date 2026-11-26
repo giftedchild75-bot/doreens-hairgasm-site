@@ -388,3 +388,50 @@ export function ordersToCsv(rows: (typeof orders.$inferSelect)[]) {
   );
   return [head.join(","), ...lines].join("\n");
 }
+
+// ---------------------------------------------------------------- bulk prices
+// One page to change every price (ported from the Ela Lani admin, naira only).
+
+export async function listAllPrices(db: Db) {
+  return db
+    .select({
+      id: productVariants.id, sku: productVariants.sku, title: productVariants.title,
+      priceKobo: productVariants.priceKobo, salePriceKobo: productVariants.salePriceKobo,
+      productName: products.name, productId: products.id, status: products.status, kind: products.kind,
+    })
+    .from(productVariants)
+    .innerJoin(products, eq(products.id, productVariants.productId))
+    .orderBy(asc(products.kind), asc(products.sortOrder), asc(productVariants.position));
+}
+
+/** Validates every row first; writes only changed rows, in one transaction, with one audit entry.
+ *  Prices are whole naira (commas allowed: "35,000"). */
+export async function saveBulkPrices(db: Db, actor: string, rows: { id: string; price: string; sale: string }[]) {
+  const current = new Map((await listAllPrices(db)).map((r) => [r.id, r]));
+  const num = (v: string) => Number(v.replace(/[,\s₦]/g, ""));
+  const changes: { id: string; sku: string; from: [number, number | null]; to: [number, number | null] }[] = [];
+  const errors: string[] = [];
+  for (const r of rows) {
+    const cur = current.get(r.id);
+    if (!cur) continue;
+    const label = `${cur.productName}${cur.title !== "Default" ? ` (${cur.title})` : ""}`;
+    const price = num(r.price);
+    const sale = r.sale.trim() === "" ? null : num(r.sale);
+    if (r.price.trim() === "" || !Number.isFinite(price) || price <= 0) { errors.push(`${label}: enter a price`); continue; }
+    if (sale !== null && (!Number.isFinite(sale) || sale <= 0)) { errors.push(`${label}: sale price must be a number or empty`); continue; }
+    const pk = nairaToKobo(price);
+    const sk = sale === null ? null : nairaToKobo(sale);
+    if (sk !== null && sk >= pk) { errors.push(`${label}: sale price must be lower than the price`); continue; }
+    if (pk === cur.priceKobo && sk === cur.salePriceKobo) continue;
+    changes.push({ id: r.id, sku: cur.sku, from: [cur.priceKobo, cur.salePriceKobo], to: [pk, sk] });
+  }
+  if (errors.length) throw new Error(errors.join(" · "));
+  if (!changes.length) return 0;
+  await db.transaction(async (tx) => {
+    for (const c of changes) {
+      await tx.update(productVariants).set({ priceKobo: c.to[0], salePriceKobo: c.to[1], updatedAt: new Date() }).where(eq(productVariants.id, c.id));
+    }
+    await audit(tx, actor, "price.bulk_update", "variant", null, { changes: changes.map(({ sku, from, to }) => ({ sku, from, to })) });
+  });
+  return changes.length;
+}

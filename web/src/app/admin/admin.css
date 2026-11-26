@@ -54,3 +54,70 @@ details.panel > summary { cursor: pointer; font-weight: 500; }
 .admin-form label.fld { display: block; margin: 0; }
 .admin-form label.fld > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 .admin-form label.fld input, .admin-form label.fld select, .admin-form label.fld textarea { color: var(--ink); }
+
+/* ---------- admin on a phone (Doreen runs the shop from her phone) ----------
+   Same approach as the Ela Lani admin: one "Menu · <this page>" bar instead of a
+   wall of links, orders as cards, filters that wrap, 44px touch targets. */
+.admin-menu__toggle { display: none; }
+.admin-menu__links { display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 900px) {
+  .admin-side { flex-direction: column; flex-wrap: nowrap; padding: 12px 16px; gap: 0; position: sticky; top: 0; z-index: 20; max-height: 100dvh; overflow-y: auto; }
+  .admin-side .brand { margin: 0 0 8px; font-size: 16px; }
+  .admin-menu__toggle {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); color: #fff; font: inherit; font-size: 15px; cursor: pointer; margin: 0;
+  }
+  .admin-menu__here { color: #f3c9d3; flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-menu__links { display: none; padding: 8px 0; }
+  .admin-menu__links.is-open { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .admin-menu__links a { min-height: 44px; display: flex; align-items: center; }
+  .admin-side .who, .admin-side form { display: none; }
+  .admin-side:has(.admin-menu__links.is-open) .who, .admin-side:has(.admin-menu__links.is-open) form { display: block; }
+
+  .toolbar label { display: grid; gap: 4px; flex: 1 1 140px; }
+  .toolbar input, .toolbar select { width: 100%; min-height: 44px; }
+  .toolbar label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; flex: 1 1 100%; }
+  .toolbar label:has(input[type="checkbox"]) input { width: 22px; min-height: 0; }
+
+  .tbl.tbl--cards { overflow: visible; }
+  .tbl--cards thead { display: none; }
+  .tbl--cards, .tbl--cards tbody { display: block; }
+  .tbl--cards tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+  .tbl--cards td { display: block; padding: 0; border: 0; }
+  .tbl--cards td:nth-child(1) { font-weight: 600; }
+  .tbl--cards td:nth-child(2) { grid-column: 1 / -1; order: 3; color: var(--muted); font-size: 13px; }
+  .tbl--cards td:nth-child(3) { order: 2; }
+  .tbl--cards td:nth-child(4) { justify-self: end; }
+  .tbl--cards td:nth-child(5) { justify-self: end; order: 2; font-weight: 600; }
+  .tbl--cards td:nth-child(6):empty { display: none; }
+  .tbl--cards tr:hover td { background: none; }
+
+  .admin-form input:not([type=checkbox]), .admin-form select, .admin-form textarea, .admin-main .btn { min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; }
+}
+
+/* Prices page: one row per option; on a phone the name sits above the two boxes. */
+.price-list { display: grid; gap: 0; }
+.price-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 140px; gap: 8px 12px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.price-row__name { align-self: center; min-width: 0; }
+@media (max-width: 900px) {
+  .price-row { grid-template-columns: 1fr 1fr; }
+  .price-row__name { grid-column: 1 / -1; }
+}
+
+/* First-time welcome card + "How to use" guide */
+.admin-welcome { border: 1px solid var(--burgundy-light); background: #fff7f9; margin-bottom: 16px; }
+.admin-welcome h2 { margin-top: 0; }
+.admin-welcome__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.guide-task { margin-bottom: 10px; }
+.guide-task summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.guide-body ol { padding-left: 20px; margin: 8px 0; display: grid; gap: 8px; line-height: 1.55; }
+.guide-body .small { font-size: 13px; }
+
+/* Buttons that must look like buttons on a white admin page, and photo controls big enough to tap. */
+.admin-main .btn-outline { border: 1px solid var(--burgundy); color: var(--burgundy); background: #fff; }
+.img-row .ops button { min-height: 40px; font-size: 16px; }
+@media (max-width: 900px) {
+  .img-row figure, .img-row img { width: calc(50vw - 40px); }
+  .img-row img { height: auto; aspect-ratio: 3 / 4; }
+}

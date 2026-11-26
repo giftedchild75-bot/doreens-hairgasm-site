@@ -1,3 +1,5 @@
+import { AdminWelcome } from "@/components/AdminWelcome";
+import { requireAdmin } from "@/server/auth";
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { dashboardMetrics } from "@/server/admin";
@@ -9,6 +11,7 @@ import { env } from "@/lib/env";
 const RANGES: Record<string, [string, number]> = { "7d": ["Last 7 days", 7], "30d": ["Last 30 days", 30], "90d": ["Last 90 days", 90], "365d": ["Last 12 months", 365] };
 
 export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
+  const me = await requireAdmin();
   const r = String((await searchParams).range ?? "30d");
   const [label, days] = RANGES[r] ?? RANGES["30d"];
   const db = await getDb();
@@ -21,6 +24,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       <h1>Dashboard</h1>
+      <AdminWelcome name={me.name} owner={me.role === "owner"} />
       {env.paymentsMode !== "live" && (
         <p className="notice" style={{ marginBottom: 16 }}>
           Payments are <strong>{env.paymentsMode}</strong>.{" "}

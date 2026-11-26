@@ -102,19 +102,26 @@ export async function adjustStockAction(_: ActionState, fd: FormData): Promise<A
 export async function uploadImageAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const a = await requireAdmin();
   const productId = s(fd, "productId");
-  const file = fd.get("file");
-  if (!(file instanceof File)) return { error: "Choose an image" };
+  const files = fd.getAll("file").filter((f): f is File => f instanceof File && f.size > 0);
+  if (!files.length) return { error: "Choose at least one photo" };
+  if (files.length > 8) return { error: "Upload up to 8 photos at a time" };
+  let done = 0;
   try {
     const db = await getDb();
     const [p] = await db.select({ slug: products.slug, name: products.name }).from(products).where(eq(products.id, productId)).limit(1);
     if (!p) return { error: "Product not found" };
-    const url = await storeProductImage(file, p.slug);
-    await admin.addImage(db, a.id, productId, url, s(fd, "alt") || p.name);
+    for (const file of files) {
+      const url = await storeProductImage(file, p.slug);
+      await admin.addImage(db, a.id, productId, url, s(fd, "alt") || p.name);
+      done++;
+    }
   } catch (e) {
-    return fail(e);
+    revalidatePath("/", "layout");
+    const r = fail(e);
+    return done && r && "error" in r ? { error: `${done} photo${done === 1 ? "" : "s"} uploaded, then: ${r.error}` } : r;
   }
   revalidatePath("/", "layout");
-  return { ok: "Image uploaded." };
+  return { ok: `${done} photo${done === 1 ? "" : "s"} uploaded. Use ← → to change the order; the first photo is the one shoppers see first.` };
 }
 
 export async function moveImageAction(fd: FormData) {
@@ -227,4 +234,21 @@ export async function saveSettingsAction(_: ActionState, fd: FormData): Promise<
   }
   revalidatePath("/", "layout");
   return { ok: "Settings saved." };
+}
+
+// ---------------------------------------------------------------- bulk prices (owner)
+
+export async function saveBulkPricesAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const a = await requireAdmin();
+  if (a.role !== "owner") return OWNER_ONLY;
+  const ids = fd.getAll("id").map(String);
+  const rows = ids.map((id) => ({ id, price: s(fd, `price_${id}`), sale: s(fd, `sale_${id}`) }));
+  let n = 0;
+  try {
+    n = await admin.saveBulkPrices(await getDb(), a.id, rows);
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/", "layout");
+  return { ok: n ? `Saved ${n} price change${n === 1 ? "" : "s"}. The site shows them now.` : "No prices changed." };
 }

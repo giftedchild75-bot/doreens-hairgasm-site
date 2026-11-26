@@ -1,0 +1,15 @@
+{
+  "id": "/admin",
+  "name": "Doreen's Hairgasm · Owner",
+  "short_name": "Hairgasm Admin",
+  "description": "Orders, photos and prices for Doreen's Hairgasm, from your phone.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#430a1a",
+  "theme_color": "#430a1a",
+  "icons": [
+    { "src": "/brand/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import "../admin.css";
 import { requireAdmin } from "@/server/auth";
 import { adminLogoutAction } from "../actions";
+import { AdminMenu } from "@/components/AdminMenu";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
-const NAV = [
+const NAV: [string, string][] = [
   ["/admin", "Dashboard"],
+  ["/admin/guide", "How to use"],
   ["/admin/orders", "Orders"],
-  ["/admin/products", "Products"],
+  ["/admin/products", "Products & photos"],
+  ["/admin/prices", "Prices"],
   ["/admin/categories", "Categories"],
   ["/admin/customers", "Customers"],
   ["/admin/coupons", "Discounts"],
@@ -25,8 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="admin">
       <aside className="admin-side">
         <div className="brand">Doreen&apos;s Hairgasm · Admin</div>
-        {NAV.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
-        <Link href="/" target="_blank">View store ↗</Link>
+        <AdminMenu items={NAV} />
         <div className="who">{a.name} · {a.role}</div>
         <form action={adminLogoutAction}><button>Sign out</button></form>
       </aside>

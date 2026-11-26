@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { asc, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { categories, inventoryMovements, productImages, products, productVariants } from "@/db/schema";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import { ActionForm } from "@/components/ActionForm";
 import { formatNaira } from "@/lib/money";
 import { ProductForm } from "../ProductForm";
@@ -67,9 +68,9 @@ export default async function EditProduct({ params }: PageProps<"/admin/products
           ))}
           {images.length === 0 && <p className="muted">No photos yet.</p>}
         </div>
-        <ActionForm action={uploadImageAction} submitLabel="Upload photo" className="admin-form">
+        <ActionForm action={uploadImageAction} submitLabel="Upload photos" className="admin-form">
           <input type="hidden" name="productId" value={p.id} />
-          <label className="fld"><span>Image (JPEG, PNG or WebP, max 4 MB)</span><input type="file" name="file" accept="image/jpeg,image/png,image/webp" required /></label>
+          <PhotoPicker />
           <label className="fld"><span>Alt text (describe the photo)</span><input name="alt" defaultValue={p.name} /></label>
         </ActionForm>
       </div>

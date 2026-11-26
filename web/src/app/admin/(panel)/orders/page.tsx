@@ -33,7 +33,7 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin/or
       </form>
       <div className="panel">
         {rows.length === 0 ? <p className="muted">No orders match.</p> : (
-          <table className="tbl">
+          <table className="tbl tbl--cards">
             <thead><tr><th>Reference</th><th>Placed</th><th>Customer</th><th>Status</th><th>Total</th><th></th></tr></thead>
             <tbody>
               {rows.map((o) => (
