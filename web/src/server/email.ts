@@ -46,6 +46,11 @@ function activeSender(): EmailSender | null {
   return null;
 }
 
+/** Whether emails can actually be delivered right now (screens must not promise an email otherwise). */
+export function emailEnabled() {
+  return activeSender() !== null;
+}
+
 /** Returns the outbox row id, or null if this dedupe key was already used. */
 export async function queueEmail(db: Executor, input: EmailInput): Promise<string | null> {
   const [row] = await db

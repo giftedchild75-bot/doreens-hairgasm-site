@@ -7,7 +7,7 @@ import { customers, orders } from "@/db/schema";
 import { clientIp, requireCustomer, signInCustomer, signOut } from "@/server/auth";
 import { authenticateCustomer, registerCustomer, requestPasswordReset, resetPassword, sendVerificationEmail } from "@/server/customers";
 import { rateLimit } from "@/server/ratelimit";
-import { queueEmail, renderEmail } from "@/server/email";
+import { emailEnabled, queueEmail, renderEmail } from "@/server/email";
 import { orderLink } from "@/server/orders";
 import type { ActionState } from "@/components/ActionForm";
 
@@ -25,6 +25,13 @@ export async function registerAction(_: ActionState, fd: FormData): Promise<Acti
     throw e;
   });
   if (!parsed.ok) return { error: parsed.error };
+  if (!parsed.signIn) {
+    return {
+      ok: emailEnabled()
+        ? "You've ordered with us before using this email. We've sent a link to that inbox: open it to set your password and see your orders."
+        : "You've ordered with us before using this email. To set up your account, message us on WhatsApp and we'll help you.",
+    };
+  }
   await signInCustomer(parsed.customer.id);
   redirect("/account");
 }
