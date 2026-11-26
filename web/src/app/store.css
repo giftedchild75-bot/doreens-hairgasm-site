@@ -121,6 +121,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .pdp-info h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 3.6vw, 42px); margin: 0 0 12px; }
 .pdp-price { font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--burgundy); margin-bottom: 8px; }
 .pdp-price s { font-size: 18px; color: var(--muted); margin-right: 10px; }
+/* Service price list: the owner's menu, one row per option. */
+.service-prices { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-variant-numeric: tabular-nums; }
+.service-prices th, .service-prices td { padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: top; }
+.service-prices td { text-align: right; white-space: nowrap; padding-left: 16px; font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--burgundy); }
+.service-prices td s { font-size: 14px; color: var(--muted); }
 .stock-line { font-size: 13px; margin-bottom: 24px; }
 .stock-line.out { color: #8c1d18; }
 .stock-line.low { color: #8a5a00; }

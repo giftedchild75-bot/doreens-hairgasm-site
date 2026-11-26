@@ -83,7 +83,23 @@ export function ProductPurchase(props: {
   if (props.kind === "service") {
     return (
       <>
-        {priceBlock}
+        {variants.length > 1 ? (
+          <table className="service-prices">
+            <caption className="sr-only">Prices for {props.name}</caption>
+            <tbody>
+              {variants.map((x) => (
+                <tr key={x.id}>
+                  <th scope="row">{x.title}</th>
+                  <td>
+                    {x.salePriceKobo !== null && <s>{formatNaira(x.priceKobo)}</s>} {formatNaira(x.salePriceKobo ?? x.priceKobo)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          priceBlock
+        )}
         <p className="stock-line">Booked by appointment — confirm your slot and details on WhatsApp.</p>
         <div className="buy-row">
           <a className="btn btn-primary" href={props.whatsappHref} target="_blank" rel="noopener">Book on WhatsApp</a>

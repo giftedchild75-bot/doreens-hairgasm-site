@@ -15,25 +15,62 @@ import type { CatalogItem } from "@/server/seed";
 const SERVICES_LIVE = new Date("2026-08-10T09:22:16+01:00");
 
 export const STORE_CATALOG: CatalogItem[] = [
+  // ---- Services: the owner's priced menu, sent on WhatsApp 2026-11-24 (one photo
+  // album per service, prices in the captions — copied exactly). Photos below are
+  // stand-ins from her earlier posts until the albums' own photos are saved.
   {
-    name: "Straightening Service",
-    description: "Sleek, salon-straight and glueless — the exact finish from Doreen's own straightening service, camera-ready with zero frizz.",
+    name: "Hair Installation",
+    description: "Wig installation by Doreen. Choose the finish you want — a customised hairline, laid edges, a 5x5 closure install or a braided wig install.",
     kind: "service",
     category: "services",
-    specs: ["Salon service", "Glueless finish", "Zero-frizz result", "Bring your own unit or natural hair"],
-    // Price carried over from the original site, where it was marked "confirm with Doreen".
-    variants: [{ title: "Default", price: 15_000 }],
+    specs: ["Salon service", "Bring your own unit", "Book on WhatsApp"],
+    variants: [
+      { title: "With hairline", price: 35_000 },
+      { title: "With edges", price: 29_000 },
+      { title: "5x5 install", price: 25_000 },
+      { title: "Braided wig install", price: 18_000 },
+    ],
+    images: [{ url: "/assets/products/product-custom-install.jpg", alt: "A wig installed and styled by Doreen" }],
+    publishedAt: SERVICES_LIVE,
+  },
+  {
+    name: "Straightening Service",
+    description: "Sleek, salon-straight finish for your unit. Priced by length, with separate prices for 2x6 hair with 5x5 styling and for frontals.",
+    kind: "service",
+    category: "services",
+    specs: ["Salon service", "Bring your own unit", "Book on WhatsApp"],
+    variants: [
+      { title: "Short hair", price: 4_000 },
+      { title: "Long hair", price: 5_000 },
+      { title: "2x6 hair with 5x5 styling — short", price: 6_000 },
+      { title: "2x6 hair with 5x5 styling — long", price: 8_000 },
+      { title: "Frontal", price: 12_000 },
+    ],
     images: [{ url: "/assets/products/product-straightening-service.jpg", alt: "Straightening Service — sleek, salon-straight finish" }],
     publishedAt: SERVICES_LIVE,
   },
   {
-    name: "Custom Install",
-    description: "Your color, cut, and texture — booked as a custom install and finished with the same glueless precision as every piece. Bring a reference photo or trust us to style it for you.",
+    name: "Pixie & Deepwave Curls Styling",
+    description: "Defined pixie or deepwave curls styled on your unit. Priced by length, with a price for frontal units.",
     kind: "service",
     category: "services",
-    specs: ["Custom color & cut", "Glueless install", "Pre-plucked hairline finish", "Book with a reference photo"],
-    variants: [{ title: "Default", price: 45_000 }],
-    images: [{ url: "/assets/products/product-custom-install.jpg", alt: "Custom Install — custom colour, cut and texture" }],
+    specs: ["Salon service", "Pixie or deepwave curls", "Book on WhatsApp"],
+    variants: [
+      { title: "Short hair", price: 10_000 },
+      { title: "Long hair", price: 12_000 },
+      { title: "With frontal", price: 14_000 },
+    ],
+    images: [{ url: "/assets/products/sdd-pixie-curls-black.jpg", alt: "Long black pixie curls styled in the salon" }],
+    publishedAt: SERVICES_LIVE,
+  },
+  {
+    name: "Hairline Customisation",
+    description: "Glueless hairline customisation: the lace hairline is shaped and finished so the unit looks natural without glue.",
+    kind: "service",
+    category: "services",
+    specs: ["Salon service", "Glueless", "Book on WhatsApp"],
+    variants: [{ title: "Glueless", price: 18_000 }],
+    images: [{ url: "/assets/products/product-custom-install.jpg", alt: "A customised glueless hairline" }],
     publishedAt: SERVICES_LIVE,
   },
   {

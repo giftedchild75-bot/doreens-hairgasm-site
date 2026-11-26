@@ -30,7 +30,7 @@ export default function AboutPage() {
             Every length, colour and lace option on the site carries its own price.
           </p>
           <p>
-            Doreen also offers straightening and custom installs, so a unit can be cut, coloured and finished to suit you.
+            Doreen also offers wig installation, straightening, curl styling and glueless hairline customisation, so a unit is finished to suit you.
           </p>
           <h2>How we look after you</h2>
           <p>

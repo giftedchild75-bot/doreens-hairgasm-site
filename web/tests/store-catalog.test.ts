@@ -23,10 +23,24 @@ describe("owner's catalogue", () => {
   it("contains only the owner's current products and services (the 41-wig range is retired)", async () => {
     const names = (await db.select({ n: products.name }).from(products)).map((r) => r.n).sort();
     expect(names).toEqual([
-      "13x4 Swiss Frontal Lace", "Bouncy Ponytail & Swiss Lace Combo", "Custom Install", "Deepwave Ponytail & Swiss Lace Frontal Combo", "Futura Wig",
-      "Messy Bun & Swiss Frontal Combo", "Pixie Curls Fringe", "Pixie Cut Wig", "SDD Bob Wig (Factory Wig)", "SDD Bounce FW 5x5", "SDD Pixie Curls",
+      "13x4 Swiss Frontal Lace", "Bouncy Ponytail & Swiss Lace Combo", "Deepwave Ponytail & Swiss Lace Frontal Combo", "Futura Wig",
+      "Hair Installation", "Hairline Customisation", "Messy Bun & Swiss Frontal Combo", "Pixie & Deepwave Curls Styling", "Pixie Curls Fringe", "Pixie Cut Wig", "SDD Bob Wig (Factory Wig)", "SDD Bounce FW 5x5", "SDD Pixie Curls",
       "SDD Vietnam Bone Straight 2x6 Closure Fringe", "SDD Vietnamese Bone Straight", "Straightening Service",
     ]);
+  });
+
+  it("lists her service menu (2026-11-24) with her prices exactly", async () => {
+    const menu = async (slug: string) => (await variantsOf(slug)).vs.map((v) => [v.title, v.priceKobo / 100]);
+    expect(await menu("hair-installation")).toEqual([["With hairline", 35000], ["With edges", 29000], ["5x5 install", 25000], ["Braided wig install", 18000]]);
+    expect(await menu("straightening-service")).toEqual([
+      ["Short hair", 4000], ["Long hair", 5000], ["2x6 hair with 5x5 styling — short", 6000], ["2x6 hair with 5x5 styling — long", 8000], ["Frontal", 12000],
+    ]);
+    expect(await menu("pixie-deepwave-curls-styling")).toEqual([["Short hair", 10000], ["Long hair", 12000], ["With frontal", 14000]]);
+    expect(await menu("hairline-customisation")).toEqual([["Glueless", 18000]]);
+    for (const slug of ["hair-installation", "straightening-service", "pixie-deepwave-curls-styling", "hairline-customisation"]) {
+      const { p } = await variantsOf(slug);
+      expect([p.kind, p.status]).toEqual(["service", "published"]);
+    }
   });
 
   it("uses her prices exactly", async () => {

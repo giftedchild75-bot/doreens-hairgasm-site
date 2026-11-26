@@ -146,7 +146,7 @@ export default async function Home() {
             <div className="why-item" data-reveal><div className="num">01</div><h3>Prices You Can See</h3><p>Every length, colour and lace option shows its own price. No guessing, no &ldquo;DM for price&rdquo;.</p></div>
             <div className="why-item" data-reveal><div className="num">02</div><h3>Real Photos</h3><p>Our pieces are photographed in the studio and on clients, so you see the hair itself — not stock imagery.</p></div>
             <div className="why-item" data-reveal><div className="num">03</div><h3>Help Before You Buy</h3><p>Unsure about lace, length or shade? Message us on WhatsApp and we&apos;ll talk you through it, one to one.</p></div>
-            <div className="why-item" data-reveal><div className="num">04</div><h3>Styling Under One Roof</h3><p>Straightening and custom installs by Doreen, so your unit can be finished exactly the way you want it.</p></div>
+            <div className="why-item" data-reveal><div className="num">04</div><h3>Styling Under One Roof</h3><p>Installation, straightening, curl styling and hairline customisation by Doreen, so your unit is finished exactly the way you want it.</p></div>
           </div>
         </div>
       </section>
@@ -188,7 +188,7 @@ export default async function Home() {
                 : "Message us on WhatsApp with the piece you like and we'll confirm availability, delivery and payment details with you directly."}</p>
             </div>
             <div className="faq-item" data-reveal><h3>Do you deliver?</h3><p>Yes — we ship nationwide within Nigeria and internationally. Delivery options and fees for your address are shown at checkout, or message us for a quote.</p></div>
-            <div className="faq-item" data-reveal><h3>Can I customize the color, length, or style?</h3><p>Yes — that&apos;s exactly what a Custom Install is for. Send a reference photo or describe the vibe, and we&apos;ll style it to match.</p></div>
+            <div className="faq-item" data-reveal><h3>Can I customize the color, length, or style?</h3><p>Yes. Book a Hair Installation, Straightening or Curls Styling service, send a reference photo, and Doreen will style it to match. Prices are on the Services page.</p></div>
             <div className="faq-item" data-reveal><h3>How long will my unit last?</h3><p>It depends on the unit and how it&apos;s cared for. Our <Link className="mini-link" href="/guide#care">care guide</Link> covers the basics, and we&apos;ll tell you what to expect from the specific piece you&apos;re considering.</p></div>
           </div>
         </div>
