@@ -6,7 +6,7 @@ import { getDb } from "@/db/client";
 import { customers, orders } from "@/db/schema";
 import { clientIp, requireCustomer, signInCustomer, signOut } from "@/server/auth";
 import { authenticateCustomer, registerCustomer, requestPasswordReset, resetPassword, sendVerificationEmail } from "@/server/customers";
-import { rateLimit } from "@/server/ratelimit";
+import { accountLoginAllowed, rateLimit } from "@/server/ratelimit";
 import { emailEnabled, queueEmail, renderEmail } from "@/server/email";
 import { orderLink } from "@/server/orders";
 import type { ActionState } from "@/components/ActionForm";
@@ -40,6 +40,8 @@ export async function registerAction(_: ActionState, fd: FormData): Promise<Acti
 
 export async function loginAction(_: ActionState, fd: FormData): Promise<ActionState> {
   if (await limited("login", 10, 900)) return { error: "Too many sign-in attempts — please wait 15 minutes." };
+  if (!(await accountLoginAllowed(await getDb(), "customer", s(fd, "email"))))
+    return { error: "Too many sign-in attempts for this account — please wait 15 minutes." };
   const c = await authenticateCustomer(await getDb(), s(fd, "email"), s(fd, "password"));
   if (!c) return { error: "Email or password is incorrect." };
   await signInCustomer(c.id);

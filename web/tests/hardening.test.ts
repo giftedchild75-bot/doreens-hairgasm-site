@@ -39,3 +39,16 @@ describe("cart quote rate limits (audit F12)", () => {
     expect((await quote("203.0.113.7", { lines })).status).toBe(200);
   });
 });
+
+describe("per-account sign-in limits (audit F14)", () => {
+  it("blocks one account after repeated attempts, whatever IP they come from, without touching other accounts", async () => {
+    const { accountLoginAllowed } = await import("@/server/ratelimit");
+    const now = new Date("2026-11-26T10:00:00Z");
+    for (let i = 0; i < 10; i++) expect(await accountLoginAllowed(db, "customer", "Target@Example.com", now)).toBe(true);
+    expect(await accountLoginAllowed(db, "customer", "target@example.com", now)).toBe(false);
+    expect(await accountLoginAllowed(db, "customer", "someone-else@example.com", now)).toBe(true);
+    for (let i = 0; i < 8; i++) expect(await accountLoginAllowed(db, "admin", "owner@example.com", now)).toBe(true);
+    expect(await accountLoginAllowed(db, "admin", "owner@example.com", now)).toBe(false);
+    expect(await accountLoginAllowed(db, "customer", "owner@example.com", now)).toBe(true); // separate counters
+  });
+});

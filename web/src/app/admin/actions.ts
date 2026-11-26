@@ -12,7 +12,7 @@ import { getDb } from "@/db/client";
 import { adminUsers, products } from "@/db/schema";
 import { clientIp, requireAdmin, signInAdmin, signOut } from "@/server/auth";
 import { verifyPassword } from "@/server/passwords";
-import { rateLimit } from "@/server/ratelimit";
+import { accountLoginAllowed, rateLimit } from "@/server/ratelimit";
 import { audit } from "@/server/audit";
 import * as admin from "@/server/admin";
 import { staffUpdateStatus, type OrderStatus } from "@/server/orders";
@@ -43,6 +43,9 @@ export async function adminLoginAction(_: ActionState, fd: FormData): Promise<Ac
     return { error: "Too many attempts. Wait 15 minutes and try again." };
   }
   const email = s(fd, "email").trim().toLowerCase();
+  if (!(await accountLoginAllowed(db, "admin", email))) {
+    return { error: "Too many attempts for this login. Wait 15 minutes and try again." };
+  }
   const [a] = await db.select().from(adminUsers).where(eq(adminUsers.email, email)).limit(1);
   const ok = await verifyPassword(s(fd, "password"), a?.passwordHash ?? `scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$${Buffer.alloc(64).toString("base64")}`);
   if (!a || !ok || !a.isActive) {
