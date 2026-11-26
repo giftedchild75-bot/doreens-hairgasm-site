@@ -204,30 +204,40 @@ export async function requestRefund(
   if (!["paid", "processing", "shipped", "delivered"].includes(o.status)) throw new Error(`Cannot refund an order that is ${o.status}`);
   const [payment] = await db.select().from(payments).where(and(eq(payments.orderId, o.id), eq(payments.status, "success"))).limit(1);
   if (!payment) throw new Error("No successful payment found for this order");
-  const [{ refunded }] = await db
-    .select({ refunded: sql<number>`COALESCE(SUM(${refunds.amountKobo}), 0)::int` })
-    .from(refunds)
-    .where(and(eq(refunds.orderId, o.id), inArray(refunds.status, ["pending", "processed"])));
-  const remaining = payment.amountKobo - refunded;
-  if (!Number.isInteger(p.amountKobo) || p.amountKobo <= 0 || p.amountKobo > remaining) {
-    throw new Error(`Refund must be between ₦0.01 and ${formatNaira(remaining)}`);
-  }
+  // Reserve the refund before calling Paystack, inside a transaction that locks the order:
+  // a double-click or two tabs see each other's pending refund and can't both pass the
+  // "remaining" check (audit F5).
+  const refund = await db.transaction(async (t) => {
+    await t.select({ id: orders.id }).from(orders).where(eq(orders.id, o.id)).for("update");
+    const [{ refunded }] = await t
+      .select({ refunded: sql<number>`COALESCE(SUM(${refunds.amountKobo}), 0)::int` })
+      .from(refunds)
+      .where(and(eq(refunds.orderId, o.id), inArray(refunds.status, ["pending", "processed"])));
+    const remaining = payment.amountKobo - refunded;
+    if (!Number.isInteger(p.amountKobo) || p.amountKobo <= 0 || p.amountKobo > remaining) {
+      throw new Error(remaining <= 0 ? "This order has already been refunded in full." : `Refund must be between ₦0.01 and ${formatNaira(remaining)}`);
+    }
+    const [r] = await t
+      .insert(refunds)
+      .values({ orderId: o.id, paymentId: payment.id, amountKobo: p.amountKobo, reason: p.reason, restock: p.restock, actorAdminId: p.actorAdminId })
+      .returning();
+    return r;
+  });
 
-  const res = await paystack.createRefund({ transactionReference: payment.reference, amountKobo: p.amountKobo, note: p.reason });
-  const [refund] = await db
-    .insert(refunds)
-    .values({
-      orderId: o.id,
-      paymentId: payment.id,
-      amountKobo: p.amountKobo,
-      reason: p.reason,
-      restock: p.restock,
-      actorAdminId: p.actorAdminId,
-      providerRefundId: res.id ? String(res.id) : null,
-    })
-    .returning();
+  let res: Awaited<ReturnType<typeof paystack.createRefund>>;
+  try {
+    res = await paystack.createRefund({ transactionReference: payment.reference, amountKobo: p.amountKobo, note: p.reason });
+  } catch (err) {
+    // Nothing was refunded: free the reserved amount so the owner can try again.
+    await db.update(refunds).set({ status: "failed", updatedAt: new Date() }).where(eq(refunds.id, refund.id));
+    await audit(db, p.actorAdminId, "refund.failed", "order", o.id, { amountKobo: p.amountKobo, error: String((err as Error).message ?? err).slice(0, 200) });
+    throw err;
+  }
+  const [current] = res.id
+    ? await db.update(refunds).set({ providerRefundId: String(res.id), updatedAt: new Date() }).where(eq(refunds.id, refund.id)).returning()
+    : [refund];
   await audit(db, p.actorAdminId, "refund.requested", "order", o.id, { amountKobo: p.amountKobo, reason: p.reason });
-  return refund;
+  return current;
 }
 
 async function applyRefundEvent(db: Db, type: string, data: Record<string, unknown>) {

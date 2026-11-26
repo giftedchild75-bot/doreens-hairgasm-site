@@ -268,6 +268,42 @@ describe("refunds", () => {
   });
 });
 
+describe("refund safety (audit F5)", () => {
+  const admin = crypto.randomUUID();
+  async function paidOrder() {
+    const { order, reference } = await newOrder("riri", 1, 10);
+    await applyVerifiedTransaction(db, { id: 30, status: "success", reference, amount: order.totalKobo, currency: "NGN" });
+    return getOrder(order.id);
+  }
+  const refundCalls = () => ps.calls.filter((c) => c.url.endsWith("/refund")).length;
+
+  it("a double-clicked full refund asks Paystack once", async () => {
+    const o = await paidOrder();
+    const before = refundCalls();
+    const full = { orderId: o.id, amountKobo: o.totalKobo, reason: "Double click", restock: false, actorAdminId: admin };
+    const results = await Promise.allSettled([requestRefund(db, full), requestRefund(db, full)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(refundCalls() - before).toBe(1);
+    const rows = await db.select().from(refunds).where(eq(refunds.orderId, o.id));
+    expect(rows.filter((r) => r.status !== "failed")).toHaveLength(1);
+  });
+
+  it("a refund Paystack rejects is recorded as failed and the amount can be tried again", async () => {
+    const o = await paidOrder();
+    ps.refundFails = true;
+    try {
+      await expect(requestRefund(db, { orderId: o.id, amountKobo: o.totalKobo, reason: "Try", restock: false, actorAdminId: admin })).rejects.toThrow(/declined/);
+    } finally {
+      ps.refundFails = false;
+    }
+    const [failed] = await db.select().from(refunds).where(eq(refunds.orderId, o.id));
+    expect(failed.status).toBe("failed");
+    const r = await requestRefund(db, { orderId: o.id, amountKobo: o.totalKobo, reason: "Retry", restock: false, actorAdminId: admin });
+    expect(r.status).toBe("pending");
+    expect(r.providerRefundId).not.toBeNull();
+  });
+});
+
 describe("payments table", () => {
   it("keeps provider references unique", async () => {
     const { order, reference } = await newOrder();
