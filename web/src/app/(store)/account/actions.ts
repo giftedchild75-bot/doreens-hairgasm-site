@@ -12,6 +12,8 @@ import { orderLink } from "@/server/orders";
 import type { ActionState } from "@/components/ActionForm";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "");
+/** Never claim an email was sent while no email provider is set up (audit F2). */
+const EMAIL_OFF = "We can't send emails from the website yet. Please message us on WhatsApp and we'll help you.";
 
 async function limited(key: string, limit: number, windowSec: number) {
   const db = await getDb();
@@ -46,6 +48,7 @@ export async function loginAction(_: ActionState, fd: FormData): Promise<ActionS
 
 export async function forgotAction(_: ActionState, fd: FormData): Promise<ActionState> {
   if (await limited("forgot", 5, 3600)) return { error: "Too many requests — please try again later." };
+  if (!emailEnabled()) return { error: EMAIL_OFF };
   await requestPasswordReset(await getDb(), s(fd, "email"));
   return { ok: "If an account exists for that email, we've sent a reset link. Check your inbox (and spam folder)." };
 }
@@ -79,6 +82,7 @@ export async function logoutAction() {
  */
 export async function lookupAction(_: ActionState, fd: FormData): Promise<ActionState> {
   if (await limited("lookup", 5, 900)) return { error: "Too many lookups — please wait 15 minutes." };
+  if (!emailEnabled()) return { error: EMAIL_OFF };
   const db = await getDb();
   const ref = s(fd, "reference").trim().toUpperCase();
   const email = s(fd, "email").trim().toLowerCase();
@@ -94,6 +98,7 @@ export async function resendVerificationAction(): Promise<ActionState> {
   const c = await requireCustomer();
   if (c.emailVerifiedAt) return { ok: "Your email is already confirmed." };
   if (await limited("verify", 3, 3600)) return { error: "Too many requests — please try again later." };
+  if (!emailEnabled()) return { error: EMAIL_OFF };
   await sendVerificationEmail(await getDb(), c);
   return { ok: "Confirmation email sent — check your inbox." };
 }

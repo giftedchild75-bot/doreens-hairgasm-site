@@ -8,6 +8,8 @@ import { canSeeOrderHistory } from "@/server/customers";
 import { formatNaira } from "@/lib/money";
 import { ActionForm, Field } from "@/components/ActionForm";
 import { logoutAction, profileAction, resendVerificationAction } from "./actions";
+import { emailEnabled } from "@/server/email";
+import { EmailOffHelp } from "@/components/EmailOffHelp";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your Account", robots: { index: false } };
@@ -31,8 +33,14 @@ export default async function AccountPage() {
           <h2>Your orders</h2>
           {!verified ? (
             <div className="notice">
-              Please confirm your email address to see your order history — we sent you a link when you registered.
-              <ActionForm action={resendVerificationAction} submitLabel="Resend confirmation email"><span /></ActionForm>
+              {emailEnabled() ? (
+                <>
+                  Please confirm your email address to see your order history — we sent you a link when you registered.
+                  <ActionForm action={resendVerificationAction} submitLabel="Resend confirmation email"><span /></ActionForm>
+                </>
+              ) : (
+                <EmailOffHelp need="Your order history appears once your email address is confirmed." message="Hello, please help me confirm the email on my Doreen's Hairgasm account." />
+              )}
             </div>
           ) : list.length === 0 ? (
             <p className="muted">No orders yet. <Link className="mini-link" href="/shop">Start shopping</Link></p>
