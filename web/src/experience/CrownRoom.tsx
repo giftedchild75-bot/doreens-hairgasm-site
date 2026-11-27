@@ -144,7 +144,7 @@ export default function CrownRoom({ whatsappHref }: { whatsappHref: string }) {
         <p className="cr-line">{shot.line}</p>
       </div>
 
-      <div className="cr-ui cr-rail" ref={railRef} aria-hidden="true">
+      <div className={`cr-ui cr-rail${quiet ? " is-quiet" : ""}`} ref={railRef} aria-hidden="true">
         <span className="cr-rail-fill" />
         {SHOTS.map((s, i) => <span key={s.id} className={`cr-rail-tick${i <= shotIndex ? " on" : ""}`} style={{ top: `${s.start * 100}%` }}><b>{s.eyebrow}</b></span>)}
       </div>

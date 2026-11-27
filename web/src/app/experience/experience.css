@@ -32,6 +32,8 @@ body:has(.cr-root), body:has(.cr-fallback), body:has(.cr-boot) { background: #0d
 @keyframes cr-cut { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
 .cr-rail { right: max(22px, env(safe-area-inset-right, 0px)); top: 22vh; height: 56vh; width: 2px; background: rgba(247, 237, 225, 0.15); pointer-events: none; }
+.cr-rail { transition: opacity 0.8s ease; }
+.cr-rail.is-quiet { opacity: 0; }
 .cr-rail-fill { position: absolute; left: 0; top: 0; width: 2px; height: calc(var(--p, 0) * 100%); background: #ffc46b; }
 .cr-rail-tick { position: absolute; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: rgba(247, 237, 225, 0.3); transition: background 0.4s; }
 .cr-rail-tick.on { background: #ffc46b; box-shadow: 0 0 12px #ffc46b; }

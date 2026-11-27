@@ -180,13 +180,25 @@ function Plaque({ title, sub, href, position, rotationY, external }: { title: st
 export function Plaques({ whatsappHref }: { whatsappHref: string }) {
   const c = CROWN_CENTER;
   const narrow = useThree((st) => st.size.width / st.size.height < 0.9);
-  // On tall phone screens the three plaques stack closer to the centre so none is clipped.
-  const side = narrow ? 1.75 : 3.7;
-  const lift = narrow ? -1.25 : -1.0;
+  // On tall phone screens the three plaques stack in one centred column under the crown,
+  // so none is clipped at the screen edge or hidden behind another.
+  if (narrow) {
+    const z = c.z + 6.5;
+    const x = c.x - 0.5; // the final camera sits a little left of the crown's axis
+    return (
+      <>
+        <Plaque title="Shop wigs" sub="Every price on the page" href="/shop?category=wigs" position={[x, c.y - 1.15, z]} rotationY={0} />
+        <Plaque title="Book styling" sub="Installs · curls · straightening" href="/services" position={[x, c.y - 2.2, z]} rotationY={0} />
+        <Plaque title="WhatsApp" sub="Talk to Doreen" href={whatsappHref} external position={[x, c.y - 3.25, z]} rotationY={0} />
+      </>
+    );
+  }
+  const side = 3.1;
+  const lift = -1.35;
   return (
     <>
-      <Plaque title="Shop wigs" sub="Every price on the page" href="/shop?category=wigs" position={[c.x - side, c.y + lift, c.z + (narrow ? 6.5 : 5.5)]} rotationY={narrow ? 0.15 : 0.35} />
-      <Plaque title="Book styling" sub="Installs · curls · straightening" href="/services" position={[c.x + side, c.y + lift, c.z + (narrow ? 6.5 : 5.5)]} rotationY={narrow ? -0.15 : -0.35} />
+      <Plaque title="Shop wigs" sub="Every price on the page" href="/shop?category=wigs" position={[c.x - side, c.y + lift, c.z + 5.5]} rotationY={0.35} />
+      <Plaque title="Book styling" sub="Installs · curls · straightening" href="/services" position={[c.x + side, c.y + lift, c.z + 5.5]} rotationY={-0.35} />
       <Plaque title="WhatsApp" sub="Talk to Doreen" href={whatsappHref} external position={[c.x, c.y - 2.3, c.z + 5]} rotationY={0} />
     </>
   );

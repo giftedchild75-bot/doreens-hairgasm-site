@@ -79,7 +79,8 @@ function Frame({ placement, texture }: { placement: Placement; texture: THREE.Te
     const g = group.current;
     if (!g) return;
     const dist = state.camera.position.distanceTo(base);
-    const target = THREE.MathUtils.smoothstep(24 - dist, 0, 12); // appears from ~24m, fully shown by ~12m
+    // appears from ~24m, fully shown by ~12m; fades away as the camera rises to the crown so no frame cuts into that shot
+    const target = THREE.MathUtils.smoothstep(24 - dist, 0, 12) * (1 - THREE.MathUtils.smoothstep(journey.smooth, 0.82, 0.9));
     uniforms.uReveal.value = THREE.MathUtils.damp(uniforms.uReveal.value, target, 3, dt);
     uniforms.uHover.value = THREE.MathUtils.damp(uniforms.uHover.value, hover ? 1 : 0, 6, dt);
     uniforms.uTime.value += dt;
