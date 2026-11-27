@@ -9,3 +9,6 @@ public/uploads/
 test-results/
 playwright-report/
 /.next-preview/
+
+.vercel
+.env*
