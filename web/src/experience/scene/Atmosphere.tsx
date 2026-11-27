@@ -66,7 +66,7 @@ void main(){
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vDepth = -mv.z;
   vTw = 0.55 + 0.45 * sin(uTime * (1.5 + aSeed * 3.0) + aSeed * 60.0);
-  gl_PointSize = uPixel * (22.0 + aSeed * 34.0) / max(vDepth, 0.5);
+  gl_PointSize = uPixel * (7.0 + aSeed * 11.0) / max(vDepth, 0.5);
   gl_Position = projectionMatrix * mv;
 }`;
 const dustFrag = /* glsl */ `
@@ -77,7 +77,7 @@ void main(){
   float a = smoothstep(0.5, 0.0, d) * vTw;
   vec3 col = uColor;
   float fogF = smoothstep(uFogNear, uFogFar * 1.4, vDepth);
-  gl_FragColor = vec4(col, a * (1.0 - fogF) * 0.85);
+  gl_FragColor = vec4(col, a * (1.0 - fogF) * 0.55);
 }`;
 
 export function Dust({ count }: { count: number }) {

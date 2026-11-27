@@ -37,6 +37,7 @@ export default function CrownRoom({ whatsappHref }: { whatsappHref: string }) {
   const [sound, setSound] = useState(false);
   const [hoverLabel, setHoverLabel] = useState<string | null>(null);
   const [quiet, setQuiet] = useState(false);
+  const [finale, setFinale] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
@@ -69,6 +70,7 @@ export default function CrownRoom({ whatsappHref }: { whatsappHref: string }) {
         });
         if (railRef.current) railRef.current.style.setProperty("--p", String(self.progress));
         setQuiet(self.progress > 0.9);
+        setFinale(self.progress > 0.93);
       },
     });
     return () => { st.kill(); if (lenis) { gsap.ticker.remove(tick); lenis.destroy(); } };
@@ -123,7 +125,7 @@ export default function CrownRoom({ whatsappHref }: { whatsappHref: string }) {
   const shot = SHOTS[shotIndex];
   return (
     <div className={`cr-root${entered ? " is-entered" : ""}`}>
-      {support === "yes" && <World initialTier={tier} whatsappHref={whatsappHref} onReady={() => setReady(true)} />}
+      {support === "yes" && <World initialTier={tier} onReady={() => setReady(true)} />}
 
       {/* the scroll track: its height is the length of the film */}
       <div id="cr-track" className="cr-track" aria-hidden="true">
@@ -152,11 +154,15 @@ export default function CrownRoom({ whatsappHref }: { whatsappHref: string }) {
       <div ref={flashRef} className="cr-flash" aria-hidden="true" />
       <div ref={tipRef} className={`cr-tip${hoverLabel ? " on" : ""}`} aria-hidden="true">{hoverLabel ? `${hoverLabel} →` : ""}</div>
 
-      {/* keyboard / screen-reader route through the same destinations as the in-world plaques */}
-      <nav className="cr-sr" aria-label="Shop links">
-        <Link href="/shop?category=wigs">Shop wigs</Link>
-        <Link href="/services">Book styling</Link>
-        <a href={whatsappHref} target="_blank" rel="noopener">Chat on WhatsApp</a>
+      {/* the closing title card: the film ends on the crown, then three quiet ways in */}
+      <nav className={`cr-ui cr-end${finale ? " is-on" : ""}`} aria-label="Where to next" aria-hidden={!finale}>
+        <p className="cr-eyebrow">Doreen&apos;s Hairgasm · Owerri</p>
+        <p className="cr-end-title">Your hair, <em>your crown.</em></p>
+        <div className="cr-end-links">
+          <Link href="/shop?category=wigs" tabIndex={finale ? 0 : -1}>Shop wigs</Link>
+          <Link href="/services" tabIndex={finale ? 0 : -1}>Book styling</Link>
+          <a href={whatsappHref} target="_blank" rel="noopener" tabIndex={finale ? 0 : -1}>WhatsApp Doreen</a>
+        </div>
       </nav>
 
       <div className={`cr-loader${ready && entered ? " is-gone" : ""}`} role="status">

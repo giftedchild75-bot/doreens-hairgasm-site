@@ -16,16 +16,16 @@ import { HairVeil } from "./HairVeil";
 import { Lighting, Dust, LightShaft, GalleryFloor } from "./Atmosphere";
 import { Portraits, galleryPlacements, studioPlacements } from "./Portraits";
 import { Studio } from "./Studio";
-import { CrownParticles, Plaques } from "./Crown";
+import { CrownParticles } from "./Crown";
 import { CameraRig } from "./CameraRig";
 import { Arrival } from "./Arrival";
 import { journey, STUDIO_CENTER } from "../journey";
 import { portraitsFor } from "../assets";
 
 const COUNTS = [
-  { strands: 1100, dust: 1400, crown: 4200 },
-  { strands: 2600, dust: 3200, crown: 5200 },
-  { strands: 3400, dust: 4200, crown: 7000 },
+  { strands: 1100, dust: 420, crown: 1400 },
+  { strands: 2600, dust: 800, crown: 2000 },
+  { strands: 3400, dust: 1000, crown: 2600 },
 ] as const;
 
 function Effects({ tier }: { tier: 0 | 1 | 2 }) {
@@ -50,7 +50,7 @@ function Effects({ tier }: { tier: 0 | 1 | 2 }) {
   );
 }
 
-export default function World({ initialTier, whatsappHref, onReady }: { initialTier: 0 | 1 | 2; whatsappHref: string; onReady: () => void }) {
+export default function World({ initialTier, onReady }: { initialTier: 0 | 1 | 2; onReady: () => void }) {
   const [tier, setTier] = useState<0 | 1 | 2>(initialTier);
   const counts = COUNTS[tier];
   const list = useMemo(() => portraitsFor(tier), [tier]);
@@ -86,7 +86,6 @@ export default function World({ initialTier, whatsappHref, onReady }: { initialT
       <GalleryFloor />
       <Studio reflections={tier === 2} />
       <CrownParticles count={counts.crown} />
-      <Plaques whatsappHref={whatsappHref} />
       <Effects tier={tier} />
     </Canvas>
   );

@@ -2,11 +2,12 @@
 /**
  * Shot 4: thousands of gold motes drifting around the studio gather into the brand's crown.
  * A two-state particle morph (scattered → crown) driven by the shot's progress, with a slow
- * turn the visitor can push by dragging. In-world plaques (not page buttons) lead to the shop.
+ * turn the visitor can push by dragging. The closing title card (DOM) leads to the shop.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CROWN_CENTER, journey, shotAt } from "../journey";
 
 const vert = /* glsl */ `
@@ -19,8 +20,8 @@ void main(){
   vec3 p = mix(scattered, aCrown, m);
   p += normalize(aCrown + 0.001) * sin(uTime * 2.0 + aSeed * 40.0) * 0.03 * m;   // breathing shimmer
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  vGlow = 0.45 + 0.55 * m;
-  gl_PointSize = uPixel * (60.0 + aSeed * 70.0) * (0.7 + m * 0.5) / max(-mv.z, 0.5);
+  vGlow = (0.35 + 0.65 * m) * (1.0 - smoothstep(0.75, 1.0, uMorph) * 0.8);
+  gl_PointSize = uPixel * (14.0 + aSeed * 18.0) / max(-mv.z, 0.5);
   gl_Position = projectionMatrix * mv;
 }`;
 const frag = /* glsl */ `
@@ -28,7 +29,7 @@ uniform vec3 uColor; varying float vGlow;
 void main(){
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.05, d);
-  gl_FragColor = vec4(uColor * (1.2 + vGlow * 1.4), a * vGlow);
+  gl_FragColor = vec4(uColor * (0.9 + vGlow * 0.8), a * vGlow * 0.8);
 }`;
 
 /** Points on a crown: a band (circle swept up) plus five peaks, each a triangle face. */
@@ -90,116 +91,61 @@ export function CrownParticles({ count }: { count: number }) {
   );
 }
 
-/** The gold crown itself, revealed as the motes arrive: band, five peaks and pink jewels. */
+/** Champagne-gold filigree crown: a fine double rim, a slim band set with small garnet stones,
+ * and ten slender pointed arches (tall and short alternating) drawn as thin tubes, so it reads
+ * as jewellery, not a toy. A studio environment map gives the metal real reflections. */
 function SolidCrown({ morph }: { morph: { value: number } }) {
   const group = useRef<THREE.Group>(null);
-  const gold = useMemo(() => new THREE.MeshStandardMaterial({ color: "#e0a85a", metalness: 1, roughness: 0.22, emissive: "#6a3410", emissiveIntensity: 0.7, transparent: true, opacity: 0 }), []);
-  const jewel = useMemo(() => new THREE.MeshBasicMaterial({ color: "#ff9fbd", transparent: true, opacity: 0, toneMapped: false }), []);
+  const gl = useThree((s) => s.gl);
+  const env = useMemo(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const tex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+    return tex;
+  }, [gl]);
+  const gold = useMemo(() => new THREE.MeshStandardMaterial({ color: "#d9b27c", metalness: 1, roughness: 0.24, envMap: env, envMapIntensity: 1.0, emissive: "#2b1405", emissiveIntensity: 0.15, transparent: true, opacity: 0 }), [env]);
+  const stone = useMemo(() => new THREE.MeshStandardMaterial({ color: "#5a0a1f", metalness: 0.3, roughness: 0.08, envMap: env, envMapIntensity: 2, emissive: "#3a0412", emissiveIntensity: 0.6, transparent: true, opacity: 0 }), [env]);
+  const pearl = useMemo(() => new THREE.MeshStandardMaterial({ color: "#f4e6d4", metalness: 0.1, roughness: 0.18, envMap: env, envMapIntensity: 1.4, transparent: true, opacity: 0 }), [env]);
   const r = 2.3;
-  const peaks = useMemo(() => Array.from({ length: 5 }, (_, k) => {
-    const am = ((k + 0.5) / 5) * Math.PI * 2;
-    return { x: Math.sin(am) * r * 0.96, z: Math.cos(am) * r * 0.96, a: am };
+  const N = 10;
+  const arches = useMemo(() => Array.from({ length: N }, (_, k) => {
+    const a0 = (k / N) * Math.PI * 2, a1 = ((k + 1) / N) * Math.PI * 2, am = (a0 + a1) / 2;
+    const tall = k % 2 === 0;
+    const h = tall ? 1.55 : 0.85;
+    const at = (a: number, y: number, rr = r) => new THREE.Vector3(Math.sin(a) * rr, y, Math.cos(a) * rr);
+    // a gothic point: shoulders swell outward a touch, then sweep in to a fine apex
+    const curve = new THREE.CatmullRomCurve3([
+      at(a0, 0), at(a0 + (am - a0) * 0.35, h * 0.42, r * 1.02), at(am - (am - a0) * 0.12, h * 0.86, r * 0.99), at(am, h, r * 0.97),
+      at(am + (a1 - am) * 0.12, h * 0.86, r * 0.99), at(am + (a1 - am) * 0.65, h * 0.42, r * 1.02), at(a1, 0),
+    ], false, "centripetal");
+    return { geo: new THREE.TubeGeometry(curve, 64, tall ? 0.034 : 0.026, 8, false), apex: at(am, h + 0.07, r * 0.97), tall, am };
   }), []);
   useFrame(() => {
-    const o = THREE.MathUtils.smoothstep(morph.value, 0.55, 0.95);
-    gold.opacity = o; jewel.opacity = o;
+    const o = THREE.MathUtils.smoothstep(morph.value, 0.5, 0.95);
+    gold.opacity = o; stone.opacity = o; pearl.opacity = o;
     if (group.current) group.current.visible = journey.warmup || o > 0.01;
   });
   return (
-    <group ref={group}>
-      <mesh material={gold} position={[0, -0.55, 0]}><cylinderGeometry args={[r, r, 0.7, 96, 1, true]} /></mesh>
-      <mesh material={gold} position={[0, -0.9, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[r, 0.08, 12, 96]} /></mesh>
-      <mesh material={gold} position={[0, -0.2, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[r, 0.06, 12, 96]} /></mesh>
-      {peaks.map((pk, i) => (
-        <group key={i} position={[pk.x, 0.6, pk.z]} rotation={[0, pk.a, 0]}>
-          <mesh material={gold}><coneGeometry args={[0.62, 1.7, 4, 1, true]} /></mesh>
-          <mesh material={jewel} position={[0, 1.0, 0]}><sphereGeometry args={[0.17, 16, 12]} /></mesh>
+    <group ref={group} position={[0, -0.35, 0]}>
+      {/* band: a slim sleeve between two fine rims */}
+      <mesh material={gold} position={[0, -0.27, 0]}><cylinderGeometry args={[r, r, 0.42, 128, 1, true]} /></mesh>
+      <mesh material={gold} position={[0, -0.5, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[r, 0.045, 12, 160]} /></mesh>
+      <mesh material={gold} position={[0, -0.04, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[r, 0.035, 12, 160]} /></mesh>
+      {arches.map((a, i) => (
+        <group key={i}>
+          <mesh material={gold} geometry={a.geo} />
+          {a.tall
+            ? <mesh material={pearl} position={a.apex}><sphereGeometry args={[0.07, 20, 14]} /></mesh>
+            : <mesh material={gold} position={a.apex}><sphereGeometry args={[0.04, 12, 10]} /></mesh>}
+          {/* a small cut stone set in the band under every tall arch */}
+          {a.tall && (
+            <mesh material={stone} position={[Math.sin(a.am) * (r + 0.02), -0.27, Math.cos(a.am) * (r + 0.02)]} rotation={[0, a.am, Math.PI / 4]} scale={[1, 1, 0.55]}>
+              <octahedronGeometry args={[0.11, 0]} />
+            </mesh>
+          )}
         </group>
       ))}
-      <pointLight color="#ffcf8a" intensity={18} distance={9} decay={1.6} position={[0, 0.5, 2.5]} />
+      <pointLight color="#ffe2b8" intensity={6} distance={9} decay={1.6} position={[0, 0.8, 3]} />
     </group>
-  );
-}
-
-// ---------------------------------------------------------------- in-world plaques
-function plaqueTexture(title: string, sub: string) {
-  const c = document.createElement("canvas");
-  c.width = 1024; c.height = 384;
-  const g = c.getContext("2d")!;
-  const grd = g.createLinearGradient(0, 0, 1024, 384);
-  grd.addColorStop(0, "rgba(67,10,26,0.92)"); grd.addColorStop(1, "rgba(30,4,12,0.92)");
-  g.fillStyle = grd; g.fillRect(0, 0, 1024, 384);
-  g.strokeStyle = "#d9a35b"; g.lineWidth = 6; g.strokeRect(14, 14, 996, 356);
-  g.strokeStyle = "rgba(217,163,91,0.45)"; g.lineWidth = 2; g.strokeRect(30, 30, 964, 324);
-  g.fillStyle = "#f7ede1"; g.textAlign = "center";
-  g.font = "600 104px 'Playfair Display', Georgia, serif"; g.fillText(title, 512, 200);
-  g.fillStyle = "#f3c9d3"; g.font = "500 38px Montserrat, Arial, sans-serif"; g.fillText(sub.toUpperCase(), 512, 290);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
-
-function Plaque({ title, sub, href, position, rotationY, external }: { title: string; sub: string; href: string; position: [number, number, number]; rotationY: number; external?: boolean }) {
-  const mesh = useRef<THREE.Mesh>(null);
-  const mat = useRef<THREE.MeshBasicMaterial>(null);
-  const [tex, setTex] = useState<THREE.Texture | null>(null);
-  const [hover, setHover] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    (document.fonts?.ready ?? Promise.resolve()).then(() => { if (alive) setTex(plaqueTexture(title, sub)); });
-    return () => { alive = false; };
-  }, [title, sub]);
-  useFrame((state, dt) => {
-    const { shot, t } = shotAt(journey.smooth);
-    const show = shot.id === "crown" ? THREE.MathUtils.smoothstep(t, 0.45, 0.8) : 0;
-    if (mat.current) mat.current.opacity = THREE.MathUtils.damp(mat.current.opacity, show, 4, dt);
-    if (mesh.current) {
-      mesh.current.visible = journey.warmup || (mat.current?.opacity ?? 0) > 0.02;
-      const s = 1 + (hover ? 0.08 : 0);
-      mesh.current.scale.lerp(new THREE.Vector3(s, s, s), 0.15);
-      mesh.current.position.y = position[1] + Math.sin(state.clock.elapsedTime * 0.8 + position[0]) * 0.06;
-    }
-  });
-  const go = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation();
-    if ((mat.current?.opacity ?? 0) < 0.5) return;
-    if (external) window.open(href, "_blank", "noopener"); else window.location.href = href;
-  };
-  if (!tex) return null;
-  return (
-    <mesh ref={mesh} position={position} rotation={[0, rotationY, 0]} onClick={go}
-      onPointerOver={(e) => { e.stopPropagation(); setHover(true); document.body.style.cursor = "pointer"; }}
-      onPointerOut={() => { setHover(false); document.body.style.cursor = ""; }}>
-      <planeGeometry args={[2.4, 0.9]} />
-      <meshBasicMaterial ref={mat} map={tex} transparent opacity={0} toneMapped={false} depthWrite={false} />
-    </mesh>
-  );
-}
-
-export function Plaques({ whatsappHref }: { whatsappHref: string }) {
-  const c = CROWN_CENTER;
-  const narrow = useThree((st) => st.size.width / st.size.height < 0.9);
-  // On tall phone screens the three plaques stack in one centred column under the crown,
-  // so none is clipped at the screen edge or hidden behind another.
-  if (narrow) {
-    const z = c.z + 6.5;
-    const x = c.x - 0.5; // the final camera sits a little left of the crown's axis
-    return (
-      <>
-        <Plaque title="Shop wigs" sub="Every price on the page" href="/shop?category=wigs" position={[x, c.y - 1.15, z]} rotationY={0} />
-        <Plaque title="Book styling" sub="Installs · curls · straightening" href="/services" position={[x, c.y - 2.2, z]} rotationY={0} />
-        <Plaque title="WhatsApp" sub="Talk to Doreen" href={whatsappHref} external position={[x, c.y - 3.25, z]} rotationY={0} />
-      </>
-    );
-  }
-  const side = 3.1;
-  const lift = -1.35;
-  return (
-    <>
-      <Plaque title="Shop wigs" sub="Every price on the page" href="/shop?category=wigs" position={[c.x - side, c.y + lift, c.z + 5.5]} rotationY={0.35} />
-      <Plaque title="Book styling" sub="Installs · curls · straightening" href="/services" position={[c.x + side, c.y + lift, c.z + 5.5]} rotationY={-0.35} />
-      <Plaque title="WhatsApp" sub="Talk to Doreen" href={whatsappHref} external position={[c.x, c.y - 2.3, c.z + 5]} rotationY={0} />
-    </>
   );
 }
