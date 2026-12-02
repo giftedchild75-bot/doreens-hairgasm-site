@@ -23,9 +23,9 @@ describe("owner's catalogue", () => {
   it("contains only the owner's current products and services (the 41-wig range is retired)", async () => {
     const names = (await db.select({ n: products.name }).from(products)).map((r) => r.n).sort();
     expect(names).toEqual([
-      "13x4 Swiss Frontal Lace", "13x6 HD Frontal Lace 22\"", "Bouncy Ponytail & Swiss Lace Combo", "Deepwave Ponytail & Swiss Lace Frontal Combo", "Futura Wig",
+      "13x4 Swiss Frontal Lace", "13x6 HD Frontal Lace 22\"", "Bouncy Ponytail & Swiss Lace Combo", "Colored Bone Straight 5x5 Closure", "Deepwave Ponytail & Swiss Lace Frontal Combo", "Futura Wig",
       "Hair Installation", "Hairline Customisation", "Messy Bun & Swiss Frontal Combo", "Pixie & Deepwave Curls Styling", "Pixie Curls Fringe", "Pixie Cut Wig", "SDD Bob Wig (Factory Wig)", "SDD Bounce FW 5x5", "SDD Factory-Made Pixie Curls", "SDD Pixie Curls",
-      "SDD Vietnam Bone Straight 2x6 Closure Fringe", "SDD Vietnamese Bone Straight", "Straightening Service",
+      "SDD Vietnam Bone Straight 2x6 Closure Fringe", "SDD Vietnamese Bone Straight", "Straightening Service", "Tiwa Wig",
     ]);
   });
 
@@ -35,7 +35,11 @@ describe("owner's catalogue", () => {
     expect(await menu("straightening-service")).toEqual([
       ["Short hair", 4000], ["Long hair", 5000], ["2x6 hair with 5x5 styling — short", 6000], ["2x6 hair with 5x5 styling — long", 8000], ["Frontal", 12000],
     ]);
-    expect(await menu("pixie-deepwave-curls-styling")).toEqual([["Short hair", 10000], ["Long hair", 12000], ["With frontal", 14000]]);
+    // her "Curling service" list, 2026-11-29
+    expect(await menu("pixie-deepwave-curls-styling")).toEqual([
+      ["5x5 hair — short bounce", 10000], ["5x5 hair — long bounce", 12000], ["Frontal hair — short bounce", 12000],
+      ["Frontal hair — long bounce", 14000], ["Heatless curls — short hair", 8000], ["Heatless curls — long hair", 10000],
+    ]);
     expect(await menu("hairline-customisation")).toEqual([["Glueless", 18000]]);
     for (const slug of ["hair-installation", "straightening-service", "pixie-deepwave-curls-styling", "hairline-customisation"]) {
       const { p } = await variantsOf(slug);
@@ -61,7 +65,12 @@ describe("owner's catalogue", () => {
     expect(vbs.vs.find((v) => v.color === "Black")!.priceKobo / 100).toBe(140000);
     expect(vbs.vs.filter((v) => v.color !== "Black").every((v) => v.priceKobo / 100 === 155000)).toBe(true);
     expect(vbs.vs).toHaveLength(9);
-    expect((await variantsOf("sdd-bounce-fw-5x5")).vs.map((v) => [v.color, v.priceKobo / 100])).toEqual([["Black", 185000]]);
+    // her "5by5 bounce" list, 2026-11-29
+    expect((await variantsOf("sdd-bounce-fw-5x5")).vs.map((v) => [v.title, v.priceKobo / 100])).toEqual([['16"', 160000], ['18"', 195000], ['22"', 220000]]);
+    expect((await variantsOf("colored-bone-straight-5x5-closure")).vs.map((v) => [v.title, v.priceKobo / 100])).toEqual([
+      ['18"', 300000], ['20"', 330000], ['22"', 370000], ['24"', 415000], ['26"', 440000], ['28"', 500000],
+    ]);
+    expect((await variantsOf("tiwa-wig")).vs.map((v) => [v.color, v.priceKobo / 100])).toEqual([["Blonde", 45000], ["Black", 45000], ["Orange", 45000], ["Brown", 45000], ["Burgundy", 45000]]);
     expect((await variantsOf("pixie-cut-wig")).vs.map((v) => [v.color, v.priceKobo / 100])).toEqual([["Black", 26000]]);
     expect((await variantsOf("deepwave-ponytail-swiss-lace-frontal-combo")).vs[0].priceKobo).toBe(5_800_000);
     expect((await variantsOf("messy-bun-swiss-frontal-combo")).vs[0].priceKobo).toBe(5_500_000);

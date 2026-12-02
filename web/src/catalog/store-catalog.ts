@@ -18,6 +18,8 @@ const SERVICES_LIVE = new Date("2026-08-10T09:22:16+01:00");
 // drives "The Latest Drop" on the homepage, so newer posts must carry theirs.
 const STORE_REBUILD = new Date("2026-10-26T12:00:00+01:00");
 const NOV_26_POSTS = new Date("2026-11-26T18:54:00+01:00");
+const NOV_29_TIWA = new Date("2026-11-29T11:55:00+01:00");
+const NOV_29_COLORED_BS = new Date("2026-11-29T15:10:00+01:00");
 
 const ITEMS: CatalogItem[] = [
   // ---- Services: the owner's priced menu, sent on WhatsApp 2026-11-24 (one photo
@@ -60,16 +62,22 @@ const ITEMS: CatalogItem[] = [
   },
   {
     name: "Pixie & Deepwave Curls Styling",
-    description: "Defined pixie or deepwave curls styled on your unit. Priced by length, with a price for frontal units.",
+    description: "Bouncy curls styled on your unit. Priced by length — one price list for 5x5 closure hair, one for frontal hair — plus heatless curls.",
     kind: "service",
     category: "services",
-    specs: ["Salon service", "Pixie or deepwave curls", "Book on WhatsApp"],
+    specs: ["Salon service", "Bouncy curls", "Heatless curls", "Book on WhatsApp"],
+    // Owner's "Curling service" price list, WhatsApp 2026-11-29 10:44 am.
     variants: [
-      { title: "Short hair", price: 10_000 },
-      { title: "Long hair", price: 12_000 },
-      { title: "With frontal", price: 14_000 },
+      { title: "5x5 hair — short bounce", price: 10_000 },
+      { title: "5x5 hair — long bounce", price: 12_000 },
+      { title: "Frontal hair — short bounce", price: 12_000 },
+      { title: "Frontal hair — long bounce", price: 14_000 },
+      { title: "Heatless curls — short hair", price: 8_000 },
+      { title: "Heatless curls — long hair", price: 10_000 },
     ],
     images: [
+      { url: "/assets/services/curling-bounce-front.jpg", alt: "Black bouncy curls styled on a frontal unit, front view" },
+      { url: "/assets/services/curling-bounce-back.jpg", alt: "Black bouncy curls styled on a unit, back view" },
       { url: "/assets/services/curls-styling-book-appointment.jpg", alt: "Long defined curls styled by Doreen" },
     ],
     publishedAt: SERVICES_LIVE,
@@ -110,14 +118,24 @@ const ITEMS: CatalogItem[] = [
   },
   {
     name: "SDD Bounce FW 5x5",
-    description: "SDD bounce FW with a 5x5 closure. Price shown is for black. Also available in brown and burgundy — message us on WhatsApp for those.",
+    description: "SDD bounce with a 5x5 closure. Available with or without fringe. Also in piano brown and burgundy — tell us the colour on WhatsApp.",
     kind: "physical",
     category: "wigs",
     texture: "wavy",
     colorFamily: "black",
-    specs: ["SDD", "5x5 closure", "Black (brown & burgundy on request)"],
-    variants: [{ title: "Black", price: 185_000, laceType: "5x5 closure", color: "Black" }],
-    images: [{ url: "/assets/products/sdd-bounce-5x5.jpg", alt: "SDD Bounce FW 5x5 — black bouncy waves worn in the salon" }],
+    specs: ["SDD", "5x5 closure", "With or without fringe", "Black, piano brown, burgundy"],
+    // Owner's "5by5 bounce" price list, WhatsApp 2026-11-29 10:41 am; she chose the 3:14 pm photo to go first.
+    variants: [
+      { title: '16"', price: 160_000, lengthInches: 16, laceType: "5x5 closure" },
+      { title: '18"', price: 195_000, lengthInches: 18, laceType: "5x5 closure" },
+      { title: '22"', price: 220_000, lengthInches: 22, laceType: "5x5 closure" },
+    ],
+    images: [
+      { url: "/assets/products/sdd-bounce-5x5-black-box.jpg", alt: "Black 5x5 bounce unit held up beside a Doreen's Hairgasm box" },
+      { url: "/assets/products/sdd-bounce-5x5-fringe-1.jpg", alt: "Black 5x5 bounce with fringe on a mannequin" },
+      { url: "/assets/products/sdd-bounce-5x5-fringe-2.jpg", alt: "Black 5x5 bounce with fringe on a mannequin, angled" },
+      { url: "/assets/products/sdd-bounce-5x5.jpg", alt: "SDD Bounce 5x5 — black bouncy waves worn in the salon" },
+    ],
   },
   {
     name: "SDD Vietnamese Bone Straight",
@@ -135,9 +153,12 @@ const ITEMS: CatalogItem[] = [
     ],
     // 2026-10-23: she asked for the three mannequin photos to go "to the bone straight section".
     images: [
+      // 2026-11-29: she added four orange photos and removed the plain brown and blonde ones.
       { url: "/assets/products/sdd-vietnamese-bone-straight-orange.jpg", alt: "SDD Vietnamese Bone Straight bob in orange" },
-      { url: "/assets/products/sdd-vietnamese-bone-straight-brown.jpg", alt: "Brown bone straight bob on a mannequin — flawless finishing" },
-      { url: "/assets/products/sdd-vietnamese-bone-straight-blonde.jpg", alt: "Blonde bone straight bob with fringe on a mannequin" },
+      { url: "/assets/products/sdd-vietnamese-bone-straight-orange-1.jpg", alt: "Orange bone straight bob with fringe, worn" },
+      { url: "/assets/products/sdd-vietnamese-bone-straight-orange-2.jpg", alt: "Orange bone straight bob with fringe, worn, side view" },
+      { url: "/assets/products/sdd-vietnamese-bone-straight-orange-3.jpg", alt: "Orange bone straight bob, back view" },
+      { url: "/assets/products/sdd-vietnamese-bone-straight-orange-4.jpg", alt: "Orange bone straight bob with fringe being fitted" },
       { url: "/assets/products/sdd-vietnamese-bone-straight-brown-fringe.jpg", alt: "Brown bone straight bob with fringe on a mannequin" },
     ],
   },
@@ -154,6 +175,48 @@ const ITEMS: CatalogItem[] = [
       title: color, price: 290_000, laceType: "2x6 closure", color,
     })),
     images: [{ url: "/assets/products/sdd-vietnam-bone-straight-fringe-cajun.jpg", alt: "SDD Vietnam Bone Straight with fringe in Cajun, worn in the salon" }],
+  },
+  {
+    // Source: owner's WhatsApp post, 2026-11-29 (photos 10:48 am, prices 3:10 pm).
+    name: "Colored Bone Straight 5x5 Closure",
+    description: "Colored bone straight with a 5x5 closure. 200g and 300g also available. Colours: brown, burgundy, Cajun, orange, chestnut, grey, blonde and wine — tell us the colour on WhatsApp.",
+    kind: "physical",
+    category: "wigs",
+    texture: "straight",
+    lengthGroup: "long",
+    colorFamily: "fashion",
+    specs: ["5x5 closure", "Bone straight", "200g & 300g available", "8 colours"],
+    variants: [
+      { title: '18"', price: 300_000, lengthInches: 18, laceType: "5x5 closure" },
+      { title: '20"', price: 330_000, lengthInches: 20, laceType: "5x5 closure" },
+      { title: '22"', price: 370_000, lengthInches: 22, laceType: "5x5 closure" },
+      { title: '24"', price: 415_000, lengthInches: 24, laceType: "5x5 closure" },
+      { title: '26"', price: 440_000, lengthInches: 26, laceType: "5x5 closure" },
+      { title: '28"', price: 500_000, lengthInches: 28, laceType: "5x5 closure" },
+    ],
+    images: [
+      { url: "/assets/products/colored-bone-straight-5x5-1.jpg", alt: "Long bone straight unit with a 5x5 closure on a mannequin, held up" },
+      { url: "/assets/products/colored-bone-straight-5x5-2.jpg", alt: "Long bone straight unit with a 5x5 closure on a mannequin stand" },
+    ],
+    publishedAt: NOV_29_COLORED_BS,
+  },
+  {
+    // Source: owner's WhatsApp post, 2026-11-29 11:55 am.
+    name: "Tiwa Wig",
+    description: "Tiwa wig, 45k. Extra charge if you want it styled as seen. Available in blonde, black, orange, brown and burgundy.",
+    kind: "physical",
+    category: "wigs",
+    texture: "curly",
+    lengthGroup: "bob",
+    colorFamily: "blonde",
+    specs: ["Short curls", "Styling as seen costs extra", "5 colours"],
+    variants: ["Blonde", "Black", "Orange", "Brown", "Burgundy"].map((color) => ({ title: color, price: 45_000, color })),
+    images: [
+      { url: "/assets/products/tiwa-wig-blonde-1.jpg", alt: "Tiwa wig in blonde with pin curls, side view" },
+      { url: "/assets/products/tiwa-wig-blonde-2.jpg", alt: "Tiwa wig in blonde with pin curls, back view" },
+      { url: "/assets/products/tiwa-wig-blonde-3.jpg", alt: "Tiwa wig in blonde with a swept fringe" },
+    ],
+    publishedAt: NOV_29_TIWA,
   },
   {
     // Source: owner's WhatsApp post, 2026-10-23 9:53 pm ("Factory wig / Sdd bob wig").

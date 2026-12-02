@@ -15,7 +15,8 @@ export const dynamic = "force-dynamic";
 
 const BOLD_LOOKS = [
   { src: "/assets/products/13x6-hd-frontal-22-worn.jpg", alt: "Brown 13x6 HD frontal unit with bouncy curls, worn in the studio", label: "13x6 HD Frontal", href: "/products/13x6-hd-frontal-lace-22" },
-  { src: "/assets/products/deepwave-ponytail-combo-1.jpg", alt: "Long deepwave ponytail with a Swiss lace frontal, worn", label: "Deepwave Ponytail", href: "/products/deepwave-ponytail-swiss-lace-frontal-combo" },
+  // Owner's request (2026-11-29): her branded shopping bags as the middle picture.
+  { src: "/assets/shop-here-bags.jpg", alt: "Doreen's Hairgasm branded shopping bags — shop here", label: "Shop here", href: "/shop" },
   { src: "/assets/products/sdd-vietnam-bone-straight-fringe-cajun.jpg", alt: "Ginger bone straight unit with a fringe, worn in the studio", label: "Bone Straight Fringe", href: "/products/sdd-vietnam-bone-straight-2x6-closure-fringe" },
 ];
 
