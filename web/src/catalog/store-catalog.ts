@@ -23,8 +23,8 @@ const NOV_29_COLORED_BS = new Date("2026-11-29T15:10:00+01:00");
 
 const ITEMS: CatalogItem[] = [
   // ---- Services: the owner's priced menu, sent on WhatsApp 2026-11-24 (one photo
-  // album per service, prices in the captions — copied exactly). Photos below are
-  // stand-ins from her earlier posts until the albums' own photos are saved.
+  // album per service, prices in the captions — copied exactly). Photos are her own
+  // album photos (owner's corrections, WhatsApp 2026-12-03: crossed-out stand-ins removed).
   {
     name: "Hair Installation",
     description: "Wig installation by Doreen. Choose the finish you want — a customised hairline, laid edges, a 5x5 closure install or a braided wig install.",
@@ -40,7 +40,14 @@ const ITEMS: CatalogItem[] = [
     images: [
       // Owner marked this one "should be the first one" (WhatsApp, 2026-11-24 9:32 PM).
       { url: "/assets/services/install-fringe-styled.jpg", alt: "Fringe unit installed and styled by Doreen" },
-      // Owner (2026-11-26): replace the old styling pictures with the ones she sent; stand-in removed.
+      // Owner marked this one "Second" (2026-11-24 9:34 PM).
+      { url: "/assets/services/install-no-filter-clean.jpg", alt: "Clean install with a finely customised hairline, no filter" },
+      { url: "/assets/services/install-book-appointment-sleek.jpg", alt: "Sleek install styled into a low ponytail by Doreen" },
+      { url: "/assets/services/install-curly-yellow.jpg", alt: "Curly unit installed by Doreen" },
+      { url: "/assets/services/install-curly-long.jpg", alt: "Long curly unit installed with a clean hairline" },
+      { url: "/assets/services/install-straight-long.jpg", alt: "Long straight unit installed by Doreen" },
+      // Owner (2026-12-03 voice note): this picture belongs to hair install, not the bouncy curls.
+      { url: "/assets/services/install-curly-book-appointment.jpg", alt: "Long defined curly install by Doreen" },
     ],
     publishedAt: SERVICES_LIVE,
   },
@@ -57,11 +64,20 @@ const ITEMS: CatalogItem[] = [
       { title: "2x6 hair with 5x5 styling — long", price: 8_000 },
       { title: "Frontal", price: 12_000 },
     ],
-    images: [{ url: "/assets/products/product-straightening-service.jpg", alt: "Straightening Service — sleek, salon-straight finish" }],
+    // Owner's straightening album (2026-11-24 10:29 PM); the old stand-in was crossed out on 2026-12-03.
+    images: [
+      { url: "/assets/services/straightening-11.jpg", alt: "Straight bob with a fringe, salon-straight finish" },
+      { url: "/assets/services/straightening-12.jpg", alt: "Straightened bob unit on a mannequin" },
+      { url: "/assets/services/straightening-13.jpg", alt: "Long straightened unit with brown tones on a mannequin" },
+      { url: "/assets/services/straightening-14.jpg", alt: "Long sleek straightened black unit on a mannequin" },
+      { url: "/assets/services/straightening-15.jpg", alt: "Long straightened ginger unit" },
+    ],
     publishedAt: SERVICES_LIVE,
   },
   {
-    name: "Pixie & Deepwave Curls Styling",
+    // Owner (2026-12-03 voice note): "This is bouncy hair, not Deepwave." Slug kept so links don't break.
+    name: "Bouncy Curls Styling",
+    slug: "pixie-deepwave-curls-styling",
     description: "Bouncy curls styled on your unit. Priced by length — one price list for 5x5 closure hair, one for frontal hair — plus heatless curls.",
     kind: "service",
     category: "services",
@@ -78,7 +94,6 @@ const ITEMS: CatalogItem[] = [
     images: [
       { url: "/assets/services/curling-bounce-front.jpg", alt: "Black bouncy curls styled on a frontal unit, front view" },
       { url: "/assets/services/curling-bounce-back.jpg", alt: "Black bouncy curls styled on a unit, back view" },
-      { url: "/assets/services/curls-styling-book-appointment.jpg", alt: "Long defined curls styled by Doreen" },
     ],
     publishedAt: SERVICES_LIVE,
   },
@@ -88,8 +103,18 @@ const ITEMS: CatalogItem[] = [
     kind: "service",
     category: "services",
     specs: ["Salon service", "Glueless", "Book on WhatsApp"],
-    variants: [{ title: "Glueless", price: 18_000 }],
-    images: [{ url: "/assets/products/product-custom-install.jpg", alt: "A customised glueless hairline" }],
+    // Owner, WhatsApp 2026-11-28 10:37 PM: "18k for frontal unit. 15k for closure units".
+    variants: [
+      { title: "Frontal unit", price: 18_000 },
+      { title: "Closure unit", price: 15_000 },
+    ],
+    // Her hairline photos (2026-11-28), "First one" = the straight unit on the mannequin, then the claw-clip photo.
+    images: [
+      { url: "/assets/services/hairline-1.jpg", alt: "Glueless hairline customised on a straight frontal unit" },
+      { url: "/assets/services/hairline-2.jpg", alt: "Customised closure hairline beside a blue claw clip" },
+      { url: "/assets/services/hairline-3.jpg", alt: "Plucked, natural-looking hairline on a straight unit" },
+      { url: "/assets/services/hairline-4.jpg", alt: "Glueless customisation on a curly unit" },
+    ],
     publishedAt: SERVICES_LIVE,
   },
   {

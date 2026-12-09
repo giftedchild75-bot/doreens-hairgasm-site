@@ -35,8 +35,8 @@ export default async function ServicesPage() {
             const wa = whatsappLink(`Hi Doreen! I'd like to book ${p.name}. ${env.siteUrl}/services#${p.slug}`);
             return (
               <section className="svc" id={p.slug} key={p.id} aria-labelledby={`${p.slug}-title`}>
-                <div className={`svc-gallery svc-gallery-${Math.min(images.length, 5)}`}>
-                  {images.slice(0, 5).map((img, i) => (
+                <div className={`svc-gallery svc-gallery-${Math.min(images.length, 7)}`}>
+                  {images.slice(0, 7).map((img, i) => (
                     <figure key={img.id} className={i === 0 ? "svc-photo svc-photo-lead" : "svc-photo"}>
                       <Image src={img.url} alt={img.alt || p.name} fill sizes={i === 0 ? "(max-width: 860px) 92vw, 520px" : "(max-width: 860px) 45vw, 250px"} />
                     </figure>

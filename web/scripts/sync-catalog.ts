@@ -38,7 +38,7 @@ const sku = (slug: string, item: CatalogItem, title: string) =>
 
 const seen = new Set<string>();
 for (const [i, item] of STORE_CATALOG.entries()) {
-  const slug = slugify(item.name);
+  const slug = item.slug ?? slugify(item.name);
   seen.add(slug);
   const [p] = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
   const catId = await categoryId(item.category);
@@ -70,7 +70,7 @@ for (const [i, item] of STORE_CATALOG.entries()) {
   }
 
   // text / specs
-  const changed = (["description", "texture", "lengthGroup", "colorFamily"] as const).filter((k) => (p[k] ?? null) !== (fields[k] ?? null));
+  const changed = (["name", "description", "texture", "lengthGroup", "colorFamily"] as const).filter((k) => (p[k] ?? null) !== (fields[k] ?? null));
   if (JSON.stringify(p.specs) !== JSON.stringify(item.specs)) changed.push("specs" as never);
   if (p.sortOrder !== i) changed.push("sortOrder" as never);
   if (changed.length) {

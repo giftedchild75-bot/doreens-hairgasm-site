@@ -22,6 +22,8 @@ export type CategoryKey = keyof typeof CATEGORIES;
 
 export interface CatalogItem {
   name: string;
+  /** Keep an existing URL slug when the display name changes (defaults to slugify(name)). */
+  slug?: string;
   description: string;
   kind: "physical" | "service";
   category: CategoryKey;
@@ -50,7 +52,7 @@ export async function seedCatalog(db: Db, items: CatalogItem[]) {
   let drafts = 0;
   for (const [i, item] of items.entries()) {
     if (!item.variants.length) throw new Error(`"${item.name}" has no priced option`);
-    const slug = slugify(item.name);
+    const slug = item.slug ?? slugify(item.name);
     const publishable = item.images.length > 0;
     if (!publishable) drafts++;
     const [p] = await db

@@ -23,8 +23,8 @@ describe("owner's catalogue", () => {
   it("contains only the owner's current products and services (the 41-wig range is retired)", async () => {
     const names = (await db.select({ n: products.name }).from(products)).map((r) => r.n).sort();
     expect(names).toEqual([
-      "13x4 Swiss Frontal Lace", "13x6 HD Frontal Lace 22\"", "Bouncy Ponytail & Swiss Lace Combo", "Colored Bone Straight 5x5 Closure", "Deepwave Ponytail & Swiss Lace Frontal Combo", "Futura Wig",
-      "Hair Installation", "Hairline Customisation", "Messy Bun & Swiss Frontal Combo", "Pixie & Deepwave Curls Styling", "Pixie Curls Fringe", "Pixie Cut Wig", "SDD Bob Wig (Factory Wig)", "SDD Bounce FW 5x5", "SDD Factory-Made Pixie Curls", "SDD Pixie Curls",
+      "13x4 Swiss Frontal Lace", "13x6 HD Frontal Lace 22\"", "Bouncy Curls Styling", "Bouncy Ponytail & Swiss Lace Combo", "Colored Bone Straight 5x5 Closure", "Deepwave Ponytail & Swiss Lace Frontal Combo", "Futura Wig",
+      "Hair Installation", "Hairline Customisation", "Messy Bun & Swiss Frontal Combo", "Pixie Curls Fringe", "Pixie Cut Wig", "SDD Bob Wig (Factory Wig)", "SDD Bounce FW 5x5", "SDD Factory-Made Pixie Curls", "SDD Pixie Curls",
       "SDD Vietnam Bone Straight 2x6 Closure Fringe", "SDD Vietnamese Bone Straight", "Straightening Service", "Tiwa Wig",
     ]);
   });
@@ -40,11 +40,23 @@ describe("owner's catalogue", () => {
       ["5x5 hair — short bounce", 10000], ["5x5 hair — long bounce", 12000], ["Frontal hair — short bounce", 12000],
       ["Frontal hair — long bounce", 14000], ["Heatless curls — short hair", 8000], ["Heatless curls — long hair", 10000],
     ]);
-    expect(await menu("hairline-customisation")).toEqual([["Glueless", 18000]]);
+    expect(await menu("hairline-customisation")).toEqual([["Frontal unit", 18000], ["Closure unit", 15000]]);
     for (const slug of ["hair-installation", "straightening-service", "pixie-deepwave-curls-styling", "hairline-customisation"]) {
       const { p } = await variantsOf(slug);
       expect([p.kind, p.status]).toEqual(["service", "published"]);
     }
+  });
+
+  it("applies her 2026-12-03 photo corrections (crossed-out stand-ins gone, her own albums in)", () => {
+    const svc = (name: string) => STORE_CATALOG.find((i) => i.name === name)!;
+    const urls = (name: string) => svc(name).images.map((i) => i.url);
+    const crossedOut = ["/assets/products/product-straightening-service.jpg", "/assets/products/product-custom-install.jpg", "/assets/services/curls-styling-book-appointment.jpg"];
+    for (const i of STORE_CATALOG) for (const u of i.images.map((x) => x.url)) expect(crossedOut).not.toContain(u);
+    expect(svc("Bouncy Curls Styling").slug).toBe("pixie-deepwave-curls-styling");
+    expect(urls("Hair Installation").slice(0, 2)).toEqual(["/assets/services/install-fringe-styled.jpg", "/assets/services/install-no-filter-clean.jpg"]);
+    expect(urls("Hair Installation")).toContain("/assets/services/install-curly-book-appointment.jpg");
+    expect(urls("Hairline Customisation").slice(0, 2)).toEqual(["/assets/services/hairline-1.jpg", "/assets/services/hairline-2.jpg"]);
+    for (const i of STORE_CATALOG) for (const u of i.images.map((x) => x.url)) expect(fs.existsSync(path.join("public", u))).toBe(true);
   });
 
   it("adds her 2026-11-26 posts with her prices exactly", async () => {
